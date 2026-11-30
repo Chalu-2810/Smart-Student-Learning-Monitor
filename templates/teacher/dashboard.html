@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import kpi, bar, doubt_status %}
+{% from "components/teacher_macros.html" import difficulty, withheld, privacy_banner, chart %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Teacher Dashboard</h1>
+    <p class="page-lead">Class-level insight. Individual students are never identified.</p>
+  </div>
+  <a href="{{ url_for('teacher.analytics_page') }}" class="btn btn-outline-secondary">Full analytics</a>
+</div>
+
+{{ privacy_banner(ov.notice) }}
+
+<section class="grid grid-kpi mb-4" aria-label="Key figures">
+  {% call kpi('blue', 'users', 'Students') %}
+    {% if ov.students is not none %}<div class="kpi-value num">{{ ov.students }}</div>
+    {% else %}<div class="kpi-value muted">Withheld</div><div class="kpi-note">Class too small to report on</div>{% endif %}
+  {% endcall %}
+  {% call kpi('violet', 'topics', 'Active topics') %}
+    <div class="kpi-value num">{{ ov.topics_active }}<small>of {{ ov.topics_total }}</small></div>
+  {% endcall %}
+  {% call kpi('emerald', 'quiz', 'Quiz attempts') %}
+    {% if ov.attempts is not none %}<div class="kpi-value num">{{ ov.attempts }}</div><div class="kpi-note">Topics with enough participants</div>
+    {% else %}<div class="kpi-value muted">Withheld</div><div class="kpi-note">Not enough participants yet</div>{% endif %}
+  {% endcall %}
+  {% call kpi('amber', 'target', 'Average score') %}
+    {% if ov.average_score is not none %}<div class="kpi-value num">{{ ov.average_score }}%</div><div class="kpi-note">Weighted over reported topics</div>
+    {% else %}<div class="kpi-value muted">Withheld</div><div class="kpi-note">Not enough participants yet</div>{% endif %}
+  {% endcall %}
+  {% call kpi('blue', 'progress', 'Active, last 30 days') %}
+    {% if ov.active_share is not none %}<div class="kpi-value num">{{ ov.active_share }}%</div>{{ bar(ov.active_share, 'Share of students active in the last 30 days') }}
+    {% else %}<div class="kpi-value muted">Withheld</div><div class="kpi-note">Not enough students to report</div>{% endif %}
+  {% endcall %}
+  {% call kpi('rose', 'doubt', 'Doubts awaiting review') %}
+    <div class="kpi-value num">{{ ov.pending_doubts }}</div>
+    <div class="kpi-note"><a href="{{ url_for('teacher.doubts', status='New') }}">Review the queue</a></div>
+  {% endcall %}
+</section>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card chart-card" aria-labelledby="act-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="act-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>Learning activity</h2>
+      <span class="muted chart-meta">Students taking quizzes, by week</span></div>
+    {% set shown = ov.weekly|selectattr('students')|list %}
+    {% if ov.suppressed or not shown %}
+      {{ withheld('Weekly activity is not shown', 'Weeks with too few active students are not reported. ' ~ ov.notice) }}
+    {% else %}
+      {{ chart('bar', {'labels': ov.weekly|map(attribute='label')|list, 'unit': ' students', 'datasets': [{'label': 'Students active', 'data': ov.weekly|map(attribute='students')|list}]}, 'Bar chart of students taking quizzes each week; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Students taking quizzes by week (weeks with too little data are marked)</caption>
+        <thead><tr><th scope="col">Week starting</th><th scope="col">Students</th></tr></thead>
+        <tbody>{% for w in ov.weekly %}<tr><td>{{ w.label }}</td><td>{{ w.students if w.students is not none else 'Not enough data' }}</td></tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+  </section>
+  <section class="glass-card chart-card" aria-labelledby="trend-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="trend-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg></span>Score trend</h2>
+      <span class="muted chart-meta">Average score by week</span></div>
+    {% set scored = ov.weekly|selectattr('average_score')|list %}
+    {% if ov.suppressed or scored|length < 2 %}
+      {{ withheld('A trend is not shown yet', 'A trend needs at least two weeks with enough active students. ' ~ ov.notice) }}
+    {% else %}
+      {{ chart('line', {'labels': ov.weekly|map(attribute='label')|list, 'unit': '%', 'max': 100, 'datasets': [{'label': 'Average score (%)', 'data': ov.weekly|map(attribute='average_score')|list}]}, 'Line chart of the average quiz score each week; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Average score by week</caption>
+        <thead><tr><th scope="col">Week starting</th><th scope="col">Average score</th></tr></thead>
+        <tbody>{% for w in ov.weekly %}<tr><td>{{ w.label }}</td><td>{{ (w.average_score ~ '%') if w.average_score is not none else 'Not enough data' }}</td></tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid grid-main-side mb-4">
+  <section class="glass-card" aria-labelledby="topic-perf">
+    <h2 class="section-title" id="topic-perf"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>Topic performance</span>
+      <a href="{{ url_for('teacher.analytics_page') }}" class="small">All analytics</a></h2>
+    {% if ov.suppressed %}
+      {{ withheld('Topic performance is not shown', ov.notice) }}
+    {% elif ov.topics %}
+      <div class="table-responsive"><table class="table data-table">
+        <caption class="sr-only">Average score and participation for each reported topic</caption>
+        <thead><tr><th scope="col">Topic</th><th scope="col">Average score</th><th scope="col">Participation</th></tr></thead>
+        <tbody>{% for t in ov.topics %}
+          <tr><th scope="row" data-label="Topic"><a href="{{ url_for('teacher.analytics_topic', topic_id=t.id) }}">{{ t.title }}</a></th>
+            <td data-label="Average score"><span class="num">{{ t.average_score }}%</span>{{ bar(t.average_score, 'Average score for ' ~ t.title) }}</td>
+            <td data-label="Participation">{% if t.participation is not none %}<span class="num">{{ t.participation }}%</span>{% else %}<span class="muted">Not shown</span>{% endif %}</td></tr>
+        {% endfor %}</tbody></table></div>
+      {% if ov.hidden_topics %}<p class="muted note">Not shown (too few participants to report): {{ ov.hidden_topics|join(', ') }}.</p>{% endif %}
+    {% else %}
+      {{ withheld('No topic has enough participants yet', 'Results for a topic appear once enough students have taken its quiz. ' ~ ov.notice) }}
+    {% endif %}
+  </section>
+
+  <section class="glass-card" aria-labelledby="weak-title">
+    <h2 class="section-title" id="weak-title"><span><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>Topics needing attention</span></h2>
+    <p class="muted note">Lowest average score among reported topics.</p>
+    {% if ov.weakest %}
+      <ol class="difficult-list">{% for t in ov.weakest %}<li><a href="{{ url_for('teacher.analytics_topic', topic_id=t.id) }}">{{ t.title }}</a><strong class="num">{{ t.average_score }}%</strong></li>{% endfor %}</ol>
+    {% else %}
+      <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-target"></use></svg><div class="state-title">Nothing to rank yet</div><div>Topics are ranked once enough students have taken them.</div></div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="glass-card" aria-labelledby="recent-title">
+  <h2 class="section-title" id="recent-title"><span><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg>{{ 'Doubts (timing hidden in a small class)' if doubts_small else 'Recent doubts (names hidden)' }}</span>
+    <a href="{{ url_for('teacher.doubts') }}" class="btn btn-sm btn-outline-secondary">View all</a></h2>
+  {% if recent_doubts %}
+  <div class="table-responsive"><table class="table data-table">
+    <caption class="sr-only">{{ 'Five doubts, without names or timing' if doubts_small else 'The five most recent doubts, without names' }}</caption>
+    <thead><tr><th scope="col">Topic</th><th scope="col">Doubt</th><th scope="col">Category</th><th scope="col">Difficulty</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for d in recent_doubts %}
+      <tr><td data-label="Topic">{{ d.topic.title }}</td>
+        <td data-label="Doubt" class="cell-text">{{ d.question[:90] }}{% if d.question|length > 90 %}…{% endif %}</td>
+        <td data-label="Category"><span class="status-chip chip-plain">{{ d.category }}</span></td>
+        <td data-label="Difficulty">{{ difficulty(d.difficulty) }}</td>
+        <td data-label="Status" class="cell-status">{{ doubt_status(d.status) }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-doubt"></use></svg><div class="state-title">No doubts submitted yet</div><div>Doubts from students will appear here, without names.</div></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>{% endblock %}

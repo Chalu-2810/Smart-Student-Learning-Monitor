@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import kpi, bar %}
+{% from "components/teacher_macros.html" import withheld, privacy_banner, intel_tabs, synthetic_banner, metric, chart %}
+{% block title %}Learning Intelligence{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Learning Intelligence</h1>
+    <p class="page-lead">Class-level screening signals. Individual students are deliberately not listed.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('teacher.export_analytics') }}" download>Download analytics summary (CSV)</a>
+</div>
+{{ intel_tabs('overview') }}
+{{ privacy_banner(data.notice) }}
+{{ synthetic_banner('The risk model was trained on simulated data. Its output is a screening aid for illustration, not a diagnosis or a basis for automated educational decisions.') }}
+
+<section class="grid grid-kpi mb-4" aria-label="Key figures">
+  {% call kpi('blue', 'users', 'Students') %}
+    {% if data.student_count is not none %}<div class="kpi-value num">{{ data.student_count }}</div>{% else %}<div class="kpi-value muted">Withheld</div>{% endif %}
+  {% endcall %}
+  {% call kpi('rose', 'alert', 'High-risk signals') %}
+    {% if data.at_risk_count is not none %}<div class="kpi-value num">{{ data.at_risk_count }}</div>{% else %}<div class="kpi-value muted">Withheld</div><div class="kpi-note">Group too small to report</div>{% endif %}
+  {% endcall %}
+  {% call kpi('emerald', 'quiz', 'Quiz attempts') %}
+    {% if quality.attempts is not none %}<div class="kpi-value num">{{ quality.attempts }}</div><div class="kpi-note">Topics with enough participants</div>{% else %}<div class="kpi-value muted">Withheld</div>{% endif %}
+  {% endcall %}
+  {% call kpi('amber', 'doubt', 'Doubts') %}
+    {% if quality.doubts is not none %}<div class="kpi-value num">{{ quality.doubts }}</div>{% else %}<div class="kpi-value muted">Withheld</div><div class="kpi-note">Some categories are too small to report</div>{% endif %}
+  {% endcall %}
+</section>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card chart-card" aria-labelledby="eng-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="eng-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>Student engagement</h2>
+      <span class="muted chart-meta">Students taking quizzes, by week</span></div>
+    {% if ov.weekly|selectattr('students')|list %}
+      {{ chart('bar', {'labels': ov.weekly|map(attribute='label')|list, 'unit': ' students', 'datasets': [{'label': 'Students active', 'data': ov.weekly|map(attribute='students')|list}]}, 'Bar chart of students taking quizzes each week; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Students taking quizzes by week</caption>
+        <thead><tr><th scope="col">Week starting</th><th scope="col">Students</th></tr></thead>
+        <tbody>{% for w in ov.weekly %}<tr><td>{{ w.label }}</td><td>{{ w.students if w.students is not none else 'Not enough data' }}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="muted note">Fixed calendar weeks, last 8 weeks. Weeks with too few students are not shown.</p>
+    {% else %}{{ withheld('Engagement is not shown yet', 'Weeks with too few active students are not reported. ' ~ ov.notice) }}{% endif %}
+  </section>
+  <section class="glass-card chart-card" aria-labelledby="sc-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="sc-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg></span>Learning outcomes</h2>
+      <span class="muted chart-meta">Average quiz score, by week</span></div>
+    {% if ov.weekly|selectattr('average_score')|list|length >= 2 %}
+      {{ chart('line', {'labels': ov.weekly|map(attribute='label')|list, 'unit': '%', 'max': 100, 'datasets': [{'label': 'Average score (%)', 'data': ov.weekly|map(attribute='average_score')|list}]}, 'Line chart of the average quiz score each week; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Average score by week</caption>
+        <thead><tr><th scope="col">Week starting</th><th scope="col">Average score</th></tr></thead>
+        <tbody>{% for w in ov.weekly %}<tr><td>{{ w.label }}</td><td>{{ (w.average_score ~ '%') if w.average_score is not none else 'Not enough data' }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ withheld('A trend is not shown yet', 'A trend needs at least two weeks with enough active students. ' ~ ov.notice) }}{% endif %}
+  </section>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card" aria-labelledby="risk-title">
+    <h2 class="section-title" id="risk-title"><span><svg class="icon" aria-hidden="true"><use href="#i-intelligence"></use></svg>Class risk screening</span></h2>
+    {% if data.suppressed %}
+      {{ withheld('Risk screening is not shown', 'Not enough students yet to show class-level statistics without risking identifying individuals.') }}
+    {% else %}
+      <div class="table-responsive"><table class="table data-table">
+        <caption class="sr-only">Students at each risk level</caption>
+        <thead><tr><th scope="col">Risk level</th><th scope="col">Students</th></tr></thead>
+        <tbody>{% for g in data.risk_groups %}<tr><th scope="row" data-label="Risk level">{{ g.label }}</th><td data-label="Students" class="num">{{ g.count }}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="muted note">The model was trained on simulated students whose feature values differ from real ones, so a large High group can reflect that mismatch rather than real risk. Treat the split as a screening aid only.</p>
+      <h3 class="sub-title">Common warning signals</h3>
+      {% if data.signals %}<ul class="plain-list">{% for s in data.signals %}<li>{{ s.label }}<strong class="num">{{ s.count }} students</strong></li>{% endfor %}</ul>
+      {% else %}<p class="muted">No warning signal is shared by enough students to be shown.</p>{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="glass-card" aria-labelledby="dc-title">
+    <h2 class="section-title" id="dc-title"><span><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg>Doubt categories</span></h2>
+    {% if doubts %}<ul class="plain-list">{% for d in doubts %}<li>{{ d.category }}<strong class="num">{{ d.count }}</strong></li>{% endfor %}</ul>
+    {% else %}{{ withheld('Doubt categories are not shown', 'Categories raised by too few students are not reported. ' ~ data.notice) }}{% endif %}
+  </section>
+</div>
+
+<section class="glass-card mb-4" aria-labelledby="tp-title">
+  <h2 class="section-title" id="tp-title"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>Topic performance</span></h2>
+  <div class="table-responsive"><table class="table data-table">
+    <caption class="sr-only">Attempts and average score for each active topic</caption>
+    <thead><tr><th scope="col">Topic</th><th scope="col">Attempts</th><th scope="col">Average</th></tr></thead>
+    <tbody>{% for t in topics %}<tr><th scope="row" data-label="Topic">{{ t.topic }}</th>
+      <td data-label="Attempts" class="num">{{ t.attempts if t.attempts is not none else "Not shown" }}</td>
+      <td data-label="Average">{% if t.average_score is not none %}<span class="num">{{ t.average_score }}%</span>{{ bar(t.average_score, 'Average score for ' ~ t.topic) }}{% else %}<span class="muted">Not enough data</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No active topics.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card" aria-labelledby="mi-title">
+    <h2 class="section-title" id="mi-title"><span><svg class="icon" aria-hidden="true"><use href="#i-intelligence"></use></svg>Model information</span><span class="status-chip chip-plain">Synthetic</span></h2>
+    {% if model.available %}
+      <p>{{ model.model_name }} on {{ model.feature_count }} features. Artifact <code>{{ model.file.sha256[:12] }}</code>, scikit-learn {{ model.library.scikit_learn }}.</p>
+      {% if evaluation.available %}
+      <div class="metric-grid">
+        {{ metric('Recall', '%.3f'|format(evaluation.scores.recall)) }}{{ metric('F1', '%.3f'|format(evaluation.scores.f1)) }}{{ metric('ROC-AUC', '%.3f'|format(evaluation.roc_auc)) }}
+      </div>
+      <p class="muted note">Measured on {{ evaluation.split.test_rows }} held-out <strong>synthetic</strong> rows. These are not real-world results; see the Data Science Lab for the full evaluation and its limitations.</p>
+      {% else %}{{ withheld('Evaluation unavailable', evaluation.reason) }}{% endif %}
+    {% else %}{{ withheld('No usable risk model', model.reason) }}{% endif %}
+    <p class="note"><a class="stand-alone" href="{{ url_for('intelligence.lab') }}">Open the Data Science Lab</a></p>
+  </section>
+  <section class="glass-card" aria-labelledby="dqi-title">
+    <h2 class="section-title" id="dqi-title"><span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Data-quality indicators</span></h2>
+    <ul class="plain-list">
+      <li>Active topics<strong class="num">{{ ov.topics_active }} of {{ ov.topics_total }}</strong></li>
+      <li>Topics with enough participants to report<strong class="num">{{ ov.topics|length if not ov.suppressed else 'Withheld' }}</strong></li>
+      <li>Weeks with enough activity to report<strong class="num">{{ ov.weekly|selectattr('students')|list|length if not ov.suppressed else 'Withheld' }} of 8</strong></li>
+      <li>Model training data<strong>Synthetic</strong></li>
+    </ul>
+    <p class="muted note">A low count here means more statistics are being withheld to protect small groups, not that data is missing.</p>
+  </section>
+</div>
+
+<section class="glass-card mb-4" aria-labelledby="gl-title">
+  <h2 class="section-title" id="gl-title"><span><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>What these metrics mean</span></h2>
+  <dl class="glossary">
+    <div><dt>Students</dt><dd>Registered student accounts. Withheld when too few to describe without risk of identifying anyone.</dd></div>
+    <div><dt>Student engagement</dt><dd>How many different students completed at least one quiz in each calendar week.</dd></div>
+    <div><dt>Average quiz score</dt><dd>Mean percentage over quiz attempts in topics with enough participants.</dd></div>
+    <div><dt>Risk level</dt><dd>A screening score from a model trained on simulated data, grouped as High (0.65 or more), Medium (0.35 to 0.65) or Low. The cut-offs are not calibrated. Small groups are merged with a neighbour before being shown.</dd></div>
+    <div><dt>Warning signals</dt><dd>Plain threshold rules (for example, no quiz attempt in two weeks). They are not model explanations.</dd></div>
+    <div><dt>Recall, F1, ROC-AUC</dt><dd>How well the model finds the simulated at-risk label on held-out simulated rows. They do not describe real students.</dd></div>
+  </dl>
+</section>
+
+{% if config['ALLOW_WEB_RETRAIN'] %}
+<form method="post" action="{{ url_for('intelligence.retrain') }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-primary">Retrain model</button>
+</form>
+{% else %}
+<p class="muted note">Retraining is command-line only in this environment: <code>flask --app app train-risk-model</code></p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>{% endblock %}

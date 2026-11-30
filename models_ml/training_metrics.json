@@ -1,0 +1,35 @@
+{
+  "selected_model": "LogisticRegression",
+  "models": {
+    "LogisticRegression": {
+      "recall": 0.9230769230769231,
+      "f1": 0.8930232558139535,
+      "roc_auc": 0.9751966783216782,
+      "accuracy": 0.9178571428571428,
+      "best_params": {
+        "model__C": 0.1
+      }
+    },
+    "RandomForest": {
+      "recall": 0.8461538461538461,
+      "f1": 0.8756218905472637,
+      "roc_auc": 0.9698426573426574,
+      "accuracy": 0.9107142857142857,
+      "best_params": {
+        "max_depth": 8,
+        "n_estimators": 100
+      }
+    },
+    "GradientBoosting": {
+      "recall": 0.8365384615384616,
+      "f1": 0.8743718592964824,
+      "roc_auc": 0.967056381118881,
+      "accuracy": 0.9107142857142857,
+      "best_params": {
+        "learning_rate": 0.1,
+        "n_estimators": 100
+      }
+    }
+  },
+  "target": "synthetic at-risk label"
+}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import topic_status, bar %}
+{% block title %}{{ topic.title }}{% endblock %}
+{% block content %}
+{% set ready = question_count >= 10 %}
+<div class="grid grid-main-side">
+  <section class="hero-card" aria-labelledby="topic-title">
+    <span class="badge-soft">Topic</span>
+    <h1 class="page-title" id="topic-title" style="margin-top: var(--sp-2)">{{ topic.title }}</h1>
+    <p>{{ topic.description }}</p>
+
+    {% if topic.objectives_list() %}
+    <h2 class="section-title mt-4"><span><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>What you will learn</span></h2>
+    <ul class="objective-list">
+      {% for obj in topic.objectives_list() %}
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>{{ obj }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="action-row">
+      {% if topic.video_url|safe_url %}
+      <a href="{{ topic.video_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Watch Lesson<span class="visually-hidden"> (opens in a new tab)</span></a>
+      {% endif %}
+      {% if topic.resource_url|safe_url %}
+      <a href="{{ topic.resource_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">View Material<span class="visually-hidden"> (opens in a new tab)</span></a>
+      {% endif %}
+      <a href="{{ url_for('student.doubt', topic_id=topic.id) }}" class="btn btn-outline-primary">Ask a Doubt</a>
+    </div>
+  </section>
+
+  <aside class="stack" aria-label="Quiz">
+    <section class="glass-card">
+      <h2 class="section-title"><span><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg>Quiz</span></h2>
+      <div class="readiness">
+        {{ topic_status('ready' if ready else 'pending') }}
+        <span class="muted num">{{ question_count }}/10 questions</span>
+      </div>
+      {{ bar(([question_count, 10]|min) * 10, 'Quiz questions prepared') }}
+      <div class="action-row">
+        {% if ready %}
+        <a href="{{ url_for('student.quiz', topic_id=topic.id) }}" class="btn btn-success">{{ 'Retake quiz' if my_latest else 'Take Quiz' }}</a>
+        {% else %}
+        <button class="btn btn-secondary" disabled>Quiz Not Ready ({{ question_count }}/10)</button>
+        {% endif %}
+      </div>
+    </section>
+    <section class="glass-card">
+      <h2 class="section-title"><span><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg>Your latest result</span></h2>
+      {% if my_latest %}
+        {{ topic_status('passed' if my_latest.passed() else 'review', my_latest) }}
+        <p class="muted mt-2 mb-2 num">{{ my_latest.score }}/{{ my_latest.total_questions }} correct</p>
+        <a href="{{ url_for('student.result', attempt_id=my_latest.id) }}">View breakdown</a>
+      {% else %}
+        <div class="muted">You haven't taken this quiz yet.</div>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

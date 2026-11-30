@@ -1,0 +1,60 @@
+/* ==========================================================================
+   dashboards.css - dashboard compositions (welcome banner, sections) and the
+   existing page classes (landing, auth, quiz, result, tables, errors) restyled
+   for the dark theme. Class names are unchanged so templates need no edits.
+   ========================================================================== */
+
+/* ---------- Welcome banner (reference hero) ---------- */
+.welcome-banner {
+  position: relative; overflow: hidden; border-radius: var(--r-xl);
+  padding: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-5);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(60% 140% at 92% 40%, rgba(43, 109, 240, 0.35), transparent 65%),
+    radial-gradient(50% 120% at 70% 110%, rgba(152, 117, 255, 0.30), transparent 70%),
+    linear-gradient(135deg, #0c1a36, #0a1226);
+}
+.welcome-banner h1 { font-size: var(--fs-xl); font-weight: 800; margin: 0 0 var(--sp-2); }
+.welcome-banner .accent { color: var(--cyan); }
+.welcome-banner p { color: var(--text-secondary); margin: 0; max-width: 56ch; }
+.welcome-art { position: absolute; right: var(--sp-6); top: 50%; transform: translateY(-50%); width: 190px; height: 130px; opacity: 0.9; pointer-events: none; }
+
+.section-title { font-size: var(--fs-md); font-weight: 700; margin: var(--sp-5) 0 var(--sp-3); }
+.synthetic-banner { border: 1px solid rgba(152, 117, 255, 0.45); background: var(--violet-soft); color: #d9ccff; border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-sm); }
+
+/* ---------- Page title helpers ---------- */
+.page-title { font-weight: 800; font-size: var(--fs-xl); }
+.page-subtitle { color: var(--text-secondary); margin-top: -0.4rem; }
+.col-lg-2-4 { flex: 0 0 auto; width: 20%; }
+.objectives-list { padding-left: 1.2rem; }
+.objectives-list li { margin-bottom: 0.4rem; }
+
+/* ---------- Quiz ---------- */
+.quiz-question { border: 1px solid var(--border); background: rgba(8, 13, 25, 0.35); border-radius: var(--r-lg); padding: 1.2rem; margin-bottom: 1rem; }
+.quiz-question-title { color: var(--cyan); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.quiz-question-text { font-weight: 600; margin-bottom: 0.8rem; }
+.quiz-options { display: grid; gap: 0.5rem; }
+.quiz-option { display: flex; align-items: center; gap: 0.6rem; border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 0.65rem 0.95rem; cursor: pointer; transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.quiz-option:hover { background: var(--cyan-soft); border-color: rgba(39, 200, 245, 0.45); }
+.quiz-option.selected { background: var(--blue-soft); border-color: var(--blue); }
+.quiz-option input { margin: 0; }
+.quiz-manage-list { max-height: 620px; overflow-y: auto; }
+.quiz-manage-item { border-bottom: 1px solid var(--border); padding: 0.9rem 0; }
+.quiz-manage-options { list-style: none; padding-left: 0.4rem; margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-secondary); }
+.correct-option { color: var(--emerald); font-weight: 700; }
+
+/* ---------- Result page ---------- */
+.result-score { font-size: 3rem; font-weight: 800; margin-top: 1rem; }
+.result-pass { color: var(--emerald); }
+.result-fail { color: var(--red); }
+.result-percentage { color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 0.8rem; }
+.result-box { background: rgba(8, 13, 25, 0.45); border: 1px solid var(--border); border-radius: var(--r-md); padding: 1rem; }
+.result-box-value { font-size: 1.6rem; font-weight: 800; }
+.result-box-label { color: var(--text-secondary); font-size: 0.85rem; }
+
+/* ---------- Lists, errors ---------- */
+.difficult-list { padding-left: 1.2rem; }
+.difficult-list li { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); list-style: decimal; }
+.difficult-list li:last-child { border-bottom: none; }
+.error-page { text-align: center; padding: 4rem 1rem; }
+.error-page h1 { font-size: 4rem; font-weight: 800; color: var(--cyan); }

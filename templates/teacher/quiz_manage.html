@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import bar %}
+{% block title %}Manage Quiz - {{ topic.title }}{% endblock %}
+{% block content %}
+{% set n = questions|length %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Quiz questions</h1>
+    <p class="page-lead">{{ topic.title }}</p>
+  </div>
+  <div class="row-actions"><a href="{{ url_for('teacher.edit_topic', topic_id=topic.id) }}" class="btn btn-outline-secondary">Edit topic</a>
+    <a href="{{ url_for('teacher.topics') }}" class="btn btn-outline-secondary">All topics</a></div>
+</div>
+
+<section class="glass-card mb-4" aria-label="Quiz progress">
+  <div class="quiz-progress-head"><strong class="num">{{ n }} of 10 questions</strong>
+    <span class="muted">{% if n >= 10 %}The quiz is ready for students{% else %}Students can take the quiz once it has 10 questions ({{ 10 - n }} to go){% endif %}</span></div>
+  {{ bar(n * 10, 'Questions created') }}
+</section>
+
+<div class="grid grid-main-side-rev">
+  <section class="glass-card" aria-labelledby="add-title">
+    <h2 class="section-title" id="add-title"><span><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg>Add a question</span></h2>
+    {% if n >= 10 %}
+      <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-check"></use></svg><div class="state-title">This topic already has 10 questions</div><div>Delete an unanswered question to add a different one.</div></div>
+    {% else %}
+    <form method="POST" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label for="q-text" class="form-label">Question</label><textarea id="q-text" name="question" class="form-control" rows="3" required aria-required="true" {{ 'aria-invalid="true"'|safe if form and not form.get('question') }}>{{ form.get('question', '') }}</textarea></div>
+      {% for key, label in [('a','A'),('b','B'),('c','C'),('d','D')] %}
+      <div class="mb-2"><label for="q-{{ key }}" class="form-label">Option {{ label }}</label><input id="q-{{ key }}" type="text" name="option_{{ key }}" class="form-control" maxlength="300" value="{{ form.get('option_' ~ key, '') }}" required aria-required="true" {{ 'aria-invalid="true"'|safe if form and not form.get('option_' ~ key) }}></div>
+      {% endfor %}
+      <div class="mb-3 mt-3"><label for="q-correct" class="form-label">Correct answer</label>
+        <select id="q-correct" name="correct_answer" class="form-select" required aria-required="true">
+          {% for o in ['A','B','C','D'] %}<option value="{{ o }}" {{ 'selected' if form.get('correct_answer') == o }}>{{ o }}</option>{% endfor %}
+        </select></div>
+      <button type="submit" class="btn btn-primary w-100" data-busy="Adding…">Add question</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="glass-card" aria-labelledby="existing-title">
+    <h2 class="section-title" id="existing-title"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>Existing questions</span></h2>
+    {% if questions %}
+    <ol class="q-list">
+      {% for q in questions %}
+      <li class="q-item">
+        <div class="q-head"><p class="q-text"><span class="num">Q{{ loop.index }}.</span> {{ q.question }}</p>
+          <form method="POST" action="{{ url_for('teacher.delete_question', question_id=q.id) }}" data-confirm="Delete this question?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete question {{ loop.index }}">Delete</button></form></div>
+        <ul class="q-options">
+          {% for o, text in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+          <li class="{% if q.correct_answer == o %}is-correct{% endif %}">
+            {% if q.correct_answer == o %}<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>{% endif %}
+            <span><strong>{{ o }}.</strong> {{ text }}{% if q.correct_answer == o %} <span class="correct-tag">Correct answer</span>{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-quiz"></use></svg><div class="state-title">No questions yet</div><div>Add your first question using the form.</div></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

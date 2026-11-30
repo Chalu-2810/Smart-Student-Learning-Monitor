@@ -1,0 +1,41 @@
+# Render Blueprint for the Smart Student Learning Monitoring System (Flask + Gunicorn).
+#
+# THIS FILE IS CONFIGURATION ONLY. Nothing happens until someone creates a Blueprint from it in the Render
+# dashboard. Read docs/DEPLOYMENT.md first. Safe-to-review properties:
+#   * free web service, no database/Redis/worker resources (the database is an external Neon project you create yourself)
+#   * autoDeploy is OFF: Render builds only when you press "Manual Deploy"
+#   * SECRET_KEY and DATABASE_URL are `sync: false`: they are NOT in this file and you must type them in the dashboard
+#   * schema creation, web retraining and public teacher signup are all disabled
+#   * forwarded-proxy headers are NOT trusted (TRUSTED_PROXY_COUNT=0) until the real Render proxy chain has been verified
+# Python version: Render reads the `.python-version` file in the repo root (do not also set PYTHON_VERSION).
+services:
+  - type: web
+    name: smart-student-learning-monitor
+    runtime: python
+    plan: free
+    autoDeploy: false
+    buildCommand: pip install -r requirements.txt -c constraints.txt
+    startCommand: gunicorn --config gunicorn.conf.py app:app
+    healthCheckPath: /health/live
+    envVars:
+      - key: APP_ENV
+        value: production
+      # Secrets: entered manually in the Render dashboard when the Blueprint is created. Never commit values here.
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # Your service host name (for example your-service.onrender.com), typed in the dashboard. Requests with any other
+      # Host header get HTTP 400 (the liveness probe is exempt). Leaving it empty disables the check; see docs/PRODUCTION_CHECKLIST.md.
+      - key: ALLOWED_HOSTS
+        sync: false
+      # Safety switches (see docs/CONFIGURATION.md).
+      - key: AUTO_CREATE_DB
+        value: "false"
+      - key: ALLOW_WEB_RETRAIN
+        value: "false"
+      - key: ALLOW_PUBLIC_TEACHER_SIGNUP
+        value: "false"
+      # NOT verified yet: leave at 0 until you have observed Render's proxy chain (docs/DEPLOYMENT.md, "Proxy count").
+      - key: TRUSTED_PROXY_COUNT
+        value: "0"

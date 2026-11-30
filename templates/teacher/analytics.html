@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import bar %}
+{% from "components/teacher_macros.html" import withheld, privacy_banner, chart %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Analytics</h1>
+    <p class="page-lead">Real quiz and doubt data for the whole class. Nothing here identifies a student.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('teacher.export_analytics') }}" download>Download summary (CSV)</a>
+</div>
+{{ privacy_banner(ov.notice) }}
+
+{% if ov.suppressed %}
+<section class="glass-card">{{ withheld('Analytics are not shown yet', 'There are not enough students to report on. ' ~ ov.notice) }}</section>
+{% else %}
+<div class="grid grid-2 mb-4">
+  <section class="glass-card chart-card" aria-labelledby="dist-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="dist-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>Score distribution</h2>
+      <span class="muted chart-meta">Students by their average score</span></div>
+    {% if ov.distribution.groups %}
+      {{ chart('bar', {'labels': ov.distribution.groups|map(attribute='label')|list, 'unit': ' students', 'datasets': [{'label': 'Students', 'data': ov.distribution.groups|map(attribute='count')|list}]}, 'Bar chart of how many students fall in each average-score group; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Students by average score group</caption>
+        <thead><tr><th scope="col">Group</th><th scope="col">Students</th></tr></thead>
+        <tbody>{% for g in ov.distribution.groups %}<tr><td>{{ g.label }}</td><td>{{ g.count }}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="muted note">Neighbouring groups are combined when a group would be too small to report.</p>
+    {% else %}{{ withheld('Distribution is not shown', ov.notice) }}{% endif %}
+  </section>
+  <section class="glass-card chart-card" aria-labelledby="cat-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="cat-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg></span>Doubt categories</h2>
+      <span class="muted chart-meta">Categories raised by enough students</span></div>
+    {% if ov.categories.rows %}
+      {{ chart('bar', {'labels': ov.categories.rows|map(attribute='category')|list, 'unit': ' doubts', 'horizontal': true, 'datasets': [{'label': 'Doubts', 'data': ov.categories.rows|map(attribute='count')|list}]}, 'Bar chart of doubts per category; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Doubts per category</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">Doubts</th></tr></thead>
+        <tbody>{% for r in ov.categories.rows %}<tr><td>{{ r.category }}</td><td>{{ r.count }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ withheld('Doubt categories are not shown', 'Categories raised by too few students are not reported. ' ~ ov.notice) }}{% endif %}
+  </section>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card chart-card" aria-labelledby="part-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="part-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg></span>Quiz participation</h2>
+      <span class="muted chart-meta">Students taking quizzes, by week</span></div>
+    {% if ov.weekly|selectattr('students')|list %}
+      {{ chart('bar', {'labels': ov.weekly|map(attribute='label')|list, 'unit': ' students', 'datasets': [{'label': 'Students active', 'data': ov.weekly|map(attribute='students')|list}]}, 'Bar chart of students taking quizzes each week; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Students taking quizzes by week</caption>
+        <thead><tr><th scope="col">Week starting</th><th scope="col">Students</th></tr></thead>
+        <tbody>{% for w in ov.weekly %}<tr><td>{{ w.label }}</td><td>{{ w.students if w.students is not none else 'Not enough data' }}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="muted note">Fixed calendar weeks (Monday start), last 8 weeks. Weeks with too few students are not shown.</p>
+    {% else %}{{ withheld('Participation is not shown yet', 'Weeks with too few active students are not reported. ' ~ ov.notice) }}{% endif %}
+  </section>
+  <section class="glass-card chart-card" aria-labelledby="st-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="st-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg></span>Score trend</h2>
+      <span class="muted chart-meta">Average score by week</span></div>
+    {% if ov.weekly|selectattr('average_score')|list|length >= 2 %}
+      {{ chart('line', {'labels': ov.weekly|map(attribute='label')|list, 'unit': '%', 'max': 100, 'datasets': [{'label': 'Average score (%)', 'data': ov.weekly|map(attribute='average_score')|list}]}, 'Line chart of the average quiz score each week; the same values are in the table that follows') }}
+      <div class="sr-only"><table class="chart-data"><caption>Average score by week</caption>
+        <thead><tr><th scope="col">Week starting</th><th scope="col">Average score</th></tr></thead>
+        <tbody>{% for w in ov.weekly %}<tr><td>{{ w.label }}</td><td>{{ (w.average_score ~ '%') if w.average_score is not none else 'Not enough data' }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ withheld('A trend is not shown yet', 'A trend needs at least two weeks with enough active students. ' ~ ov.notice) }}{% endif %}
+  </section>
+</div>
+
+<section class="glass-card" aria-labelledby="tp-title">
+  <h2 class="section-title" id="tp-title"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>Topic-wise performance</span></h2>
+  {% if ov.topics %}
+    {{ chart('bar', {'labels': ov.topics|map(attribute='title')|list, 'unit': '%', 'max': 100, 'horizontal': true, 'datasets': [{'label': 'Average score (%)', 'data': ov.topics|map(attribute='average_score')|list}]}, 'Bar chart of the average score for each reported topic; the same values are in the table that follows', 'chart-lg') }}
+    <div class="table-responsive mt-3"><table class="table data-table">
+      <caption class="sr-only">Average score and participation for each reported topic</caption>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Average score</th><th scope="col">Participation</th><th scope="col">Detail</th></tr></thead>
+      <tbody>{% for t in ov.topics %}
+        <tr><th scope="row" data-label="Topic">{{ t.title }}</th>
+          <td data-label="Average score"><span class="num">{{ t.average_score }}%</span>{{ bar(t.average_score, 'Average score for ' ~ t.title) }}</td>
+          <td data-label="Participation">{% if t.participation is not none %}<span class="num">{{ t.participation }}%</span>{% else %}<span class="muted">Not shown</span>{% endif %}</td>
+          <td data-label="Detail"><a href="{{ url_for('teacher.analytics_topic', topic_id=t.id) }}">Question analysis</a></td></tr>
+      {% endfor %}</tbody></table></div>
+    {% if ov.hidden_topics %}<p class="muted note">Not shown (too few participants to report): {{ ov.hidden_topics|join(', ') }}.</p>{% endif %}
+  {% else %}
+    {{ withheld('No topic has enough participants yet', 'Results for a topic appear once enough students have taken its quiz. ' ~ ov.notice) }}
+    {% if ov.hidden_topics %}<p class="muted note">Not shown: {{ ov.hidden_topics|join(', ') }}.</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>{% endblock %}

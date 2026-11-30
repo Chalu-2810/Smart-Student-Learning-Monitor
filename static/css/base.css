@@ -1,0 +1,91 @@
+/* ==========================================================================
+   base.css - document base, typography, Bootstrap 5.3 dark bridge, focus,
+   reduced motion. Bootstrap is loaded first; this layer re-themes it using
+   Bootstrap's own CSS variables so existing templates become dark unchanged.
+   ========================================================================== */
+:root {
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-bg: var(--bg-main);
+  --bs-body-color: var(--text);
+  --bs-body-color-rgb: 241, 245, 252;
+  --bs-emphasis-color: var(--text);
+  --bs-secondary-color: var(--text-secondary);
+  --bs-secondary-bg: var(--surface);
+  --bs-tertiary-bg: var(--surface-elevated);
+  --bs-border-color: var(--border);
+  --bs-border-radius: var(--r-md);
+  --bs-link-color: var(--cyan);
+  --bs-link-hover-color: #7fe0fa;
+  --bs-link-color-rgb: 39, 200, 245;
+  --bs-heading-color: var(--text);
+  --bs-code-color: var(--violet);
+  --bs-success: var(--emerald);
+  --bs-warning: var(--amber);
+  --bs-danger: var(--red);
+  --bs-info: var(--cyan);
+  --bs-primary: var(--blue);
+  --bs-primary-rgb: 43, 109, 240;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg-main); }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  color: var(--text);
+  background-color: var(--bg-main);
+  background-image:
+    radial-gradient(1100px 520px at 85% -8%, rgba(39, 200, 245, 0.10), transparent 60%),
+    radial-gradient(900px 480px at 8% 4%, rgba(152, 117, 255, 0.09), transparent 62%),
+    linear-gradient(180deg, var(--bg-main) 0%, var(--bg-secondary) 100%);
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--text); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -0.01em; }
+a { color: var(--cyan); text-decoration-color: rgba(39, 200, 245, 0.4); text-underline-offset: 3px; }
+a:hover { color: #7fe0fa; }
+small, .small { color: inherit; }
+.text-muted, .text-body-secondary { color: var(--text-secondary) !important; }
+hr { border-color: var(--border); opacity: 1; }
+code { color: var(--violet); background: var(--violet-soft); padding: 0.1em 0.4em; border-radius: 6px; font-family: var(--font-mono); font-size: 0.9em; }
+::selection { background: rgba(39, 200, 245, 0.35); color: var(--text); }
+
+/* Scrollbars (WebKit + Firefox) */
+* { scrollbar-width: thin; scrollbar-color: var(--surface-elevated) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--surface-elevated); border-radius: var(--r-pill); border: 2px solid var(--bg-main); }
+
+/* Keyboard focus is always visible; mouse focus on buttons stays quiet. */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: var(--r-sm); }
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible, .nav-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Skip link (ready for the Phase 2 shell) */
+.skip-link { position: absolute; left: var(--sp-4); top: -100px; z-index: 2000; background: var(--blue); color: #fff; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-sm); }
+.skip-link:focus { top: var(--sp-4); }
+
+/* Visually hidden but available to assistive technology (chart data tables, labels). */
+.sr-only, .visually-hidden-focusable:not(:focus):not(:focus-within) {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Reduced motion: no animation or smooth transitions for people who ask for none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High-contrast / forced-colours users keep real borders. */
+@media (forced-colors: active) {
+  .card, .panel, .stat-card, .glass-card, .kpi-tile, .chart-card, .btn { border: 1px solid CanvasText; }
+}

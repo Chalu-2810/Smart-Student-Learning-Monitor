@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import doubt_status %}
+{% from "components/teacher_macros.html" import difficulty, privacy_banner %}
+{% block title %}Student Doubts{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Student doubts</h1>
+    <p class="page-lead">Student names are not shown: only the topic, doubt, category, difficulty, status{% if not small_class %} and the week it was sent{% endif %}.</p>
+  </div>
+</div>
+{{ privacy_banner('Doubts are not linked to names, but they are not anonymous: in a small class the wording of a doubt may still be recognisable, so please treat them with care and use them only to help.' ~ (' Because this class has fewer than ' ~ min_cohort_size ~ ' students, submission times are hidden and doubts are not listed by time.' if small_class else ' Submission times are shown only as the week, and date filters cover whole weeks.') ~ ' Aggregate statistics are shown only for ' ~ min_cohort_size ~ ' or more students.') }}
+
+<form method="get" action="{{ url_for('teacher.doubts') }}" class="glass-card filter-bar mb-4" role="search" aria-label="Filter doubts">
+  <div class="filter-field filter-grow"><label for="d-q" class="form-label">Search doubt text</label>
+    <input id="d-q" type="search" name="q" class="form-control" value="{{ f.q }}" maxlength="100" placeholder="Search doubts"></div>
+  <div class="filter-field"><label for="d-topic" class="form-label">Topic</label>
+    <select id="d-topic" name="topic_id" class="form-select"><option value="">All topics</option>
+      {% for t in topics %}<option value="{{ t.id }}" {% if f.topic_id == t.id %}selected{% endif %}>{{ t.title }}</option>{% endfor %}</select></div>
+  <div class="filter-field"><label for="d-cat" class="form-label">Category</label>
+    <select id="d-cat" name="category" class="form-select"><option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if f.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="filter-field"><label for="d-diff" class="form-label">Difficulty</label>
+    <select id="d-diff" name="difficulty" class="form-select"><option value="">All</option>
+      {% for d in difficulties %}<option value="{{ d }}" {% if f.difficulty == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <div class="filter-field"><label for="d-status" class="form-label">Status</label>
+    <select id="d-status" name="status" class="form-select"><option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  {% if not small_class %}<div class="filter-field"><label for="d-from" class="form-label">From (week)</label><input id="d-from" type="date" name="from" class="form-control" value="{{ f['from'].isoformat() if f['from'] }}"></div>
+  <div class="filter-field"><label for="d-to" class="form-label">To</label><input id="d-to" type="date" name="to" class="form-control" value="{{ f['to'].isoformat() if f['to'] }}"></div>{% endif %}
+  <div class="filter-actions"><button type="submit" class="btn btn-primary">Apply</button>
+    {% if filtered %}<a href="{{ url_for('teacher.doubts') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}</div>
+  {% for e in f.date_errors %}<p class="filter-error" role="alert">{{ e }}</p>{% endfor %}
+</form>
+
+<section class="glass-card" aria-labelledby="dl-title">
+  <h2 class="section-title" id="dl-title"><span><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg>{{ matching }} doubt{{ '' if matching == 1 else 's' }}{% if filtered %} match{{ 'es' if matching == 1 else '' }}{% endif %}</span></h2>
+  {% if truncated %}<p class="muted note">Showing the {{ limit }} most recent. Narrow the filters to see the rest.</p>{% endif %}
+  {% if doubts %}
+  <div class="table-responsive"><table class="table data-table doubts-table">
+    <caption class="sr-only">Doubts without student names{% if small_class %}, grouped by category{% else %}, newest first{% endif %}</caption>
+    <thead><tr><th scope="col">Topic</th><th scope="col">Doubt</th><th scope="col">Category</th><th scope="col">Difficulty</th><th scope="col">Status</th>{% if not small_class %}<th scope="col">Week</th>{% endif %}<th scope="col">Update status</th></tr></thead>
+    <tbody>{% for d in doubts %}
+      <tr>
+        <td data-label="Topic">{{ d.topic.title }}</td>
+        <td data-label="Doubt" class="cell-text">{{ d.question }}</td>
+        <td data-label="Category"><span class="status-chip chip-plain">{{ d.category }}</span></td>
+        <td data-label="Difficulty">{{ difficulty(d.difficulty) }}</td>
+        <td data-label="Status" class="cell-status">{{ doubt_status(d.status) }}</td>
+        {% if not small_class %}<td data-label="Week" class="muted">{{ week_label(d.created_at) }}</td>{% endif %}
+        <td data-label="Update status">
+          <form method="POST" action="{{ url_for('teacher.update_doubt_status', doubt_id=d.id) }}" class="status-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if f.topic_id %}<input type="hidden" name="f_topic_id" value="{{ f.topic_id }}">{% endif %}
+            <input type="hidden" name="f_category" value="{{ f.category }}"><input type="hidden" name="f_difficulty" value="{{ f.difficulty }}">
+            <input type="hidden" name="f_status" value="{{ f.status }}"><input type="hidden" name="f_q" value="{{ f.q }}">
+            {% if f['from'] %}<input type="hidden" name="f_from" value="{{ f['from'].isoformat() }}">{% endif %}{% if f['to'] %}<input type="hidden" name="f_to" value="{{ f['to'].isoformat() }}">{% endif %}
+            <label for="s-{{ d.id }}" class="sr-only">Status for doubt {{ loop.index }}</label>
+            <select id="s-{{ d.id }}" name="status" class="form-select form-select-sm">
+              {% for s in statuses %}<option value="{{ s }}" {% if d.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+          </form>
+        </td>
+      </tr>{% endfor %}</tbody></table></div>
+  {% elif filtered %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-search"></use></svg><div class="state-title">No doubts match these filters</div><div><a href="{{ url_for('teacher.doubts') }}">Clear the filters</a> to see all doubts.</div></div>
+  {% else %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-doubt"></use></svg><div class="state-title">No doubts submitted yet</div><div>Doubts from students will appear here, without names.</div></div>
+  {% endif %}
+</section>
+{% endblock %}

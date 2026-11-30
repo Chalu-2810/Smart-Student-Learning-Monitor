@@ -1,0 +1,67 @@
+/* ==========================================================================
+   responsive.css - breakpoints (desktop-first):
+   <= 1200px laptops, <= 992px tablets (sidebar becomes an off-canvas drawer in
+   Phase 2), <= 768px phones, <= 480px small phones.
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .grid-main-side { grid-template-columns: minmax(0, 1fr); }
+  .welcome-art { width: 150px; right: var(--sp-4); }
+}
+
+@media (max-width: 992px) {
+  .doubt-layout { grid-template-columns: minmax(0, 1fr); }
+  .col-lg-2-4 { width: 100%; }
+  .app-shell, .sidebar-collapsed .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-sidebar {
+    position: fixed; inset: 0 auto 0 0; width: min(86vw, var(--sidebar-w)); z-index: var(--z-overlay);
+    transform: translateX(-102%); transition: transform var(--dur) var(--ease); box-shadow: var(--shadow-pop);
+  }
+  .app-sidebar.is-open { transform: translateX(0); }
+  .drawer-open { overflow: hidden; }
+  /* A narrow screen always shows the full sidebar in the drawer, whatever the desktop collapse setting. */
+  .sidebar-collapsed .sidebar-label { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; }
+  .sidebar-collapsed .sidebar-link { justify-content: flex-start; padding: 0.7rem 0.9rem; }
+  .sidebar-collapsed .sidebar-footer { display: block; }
+  .sidebar-collapsed .brand-logo { width: 54px; height: 54px; }
+  .sidebar-backdrop { position: fixed; inset: 0; z-index: calc(var(--z-overlay) - 1); background: rgba(2, 6, 16, 0.6); }
+  .landing-hero { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-4); gap: var(--sp-5); }
+  .landing-hero-art { max-width: 460px; margin: 0 auto; }
+  .app-page { padding: var(--sp-4); }
+  .app-topbar { padding: 0 var(--sp-4); }
+  .welcome-art { display: none; }
+}
+
+/* Without JavaScript the off-canvas drawer cannot be opened, so show the sidebar stacked above the page. */
+@media (max-width: 992px) {
+  .no-js .app-sidebar { position: static; transform: none; width: auto; height: auto; box-shadow: none; }
+  .no-js #drawerToggle { display: none !important; }
+}
+
+@media (max-width: 768px) {
+  .doubt-layout, .result-hero { grid-template-columns: minmax(0, 1fr); }
+  .result-hero { justify-items: center; text-align: center; }
+  .result-facts { justify-content: center; }
+  .quiz-q { padding: var(--sp-4); }
+  .risk-card { grid-template-columns: minmax(0, 1fr); }
+  :root { --fs-kpi: 1.65rem; --fs-xl: 1.5rem; --fs-2xl: 1.9rem; }
+  .welcome-banner { padding: var(--sp-4); }
+  .grid-kpi, .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .chart-box { height: 240px; }
+  .topbar-search kbd, .user-menu-caret { display: none; }
+  /* Visually hidden, not display:none, so the account button keeps its accessible name on small screens. */
+  .user-menu-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topbar-search .form-control { padding-right: 0.8rem; }
+  .table > :not(caption) > * > * { padding: 0.65rem 0.7rem; }
+  .auth-card { padding: 1.5rem; }
+  .landing-footer { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .kpi-tile { grid-template-columns: 1fr; grid-template-areas: "icon" "body" "spark"; padding: var(--sp-4); }
+  .range-pills { width: 100%; justify-content: space-between; }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  .app-sidebar, .app-topbar, .sidebar-backdrop, .skip-link { display: none !important; }
+}

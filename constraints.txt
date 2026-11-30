@@ -1,0 +1,45 @@
+# Exact versions of every package (including transitive) from a clean install of
+# requirements-dev.txt on Python 3.13, with the full test suite passing.
+# Use as a constraints file: pip install -r requirements-dev.txt -c constraints.txt
+alembic==1.20.1
+blinker==1.9.0
+click==8.5.1
+cloudpickle==3.1.2
+Deprecated==3.0.1
+Flask-Limiter==3.12
+Flask-Login==0.6.3
+Flask-Migrate==4.1.0
+Flask-SQLAlchemy==3.1.1
+Flask-WTF==1.2.2
+Flask==3.1.3
+gunicorn==23.0.0
+iniconfig==2.3.1
+itsdangerous==2.2.0
+Jinja2==3.1.6
+joblib==1.6.0
+limits==5.8.0
+Mako==1.4.3
+markdown-it-py==4.3.0
+MarkupSafe==3.0.4
+mdurl==0.1.2
+numpy==2.5.4
+ordered-set==4.1.0
+packaging==26.3
+pandas==3.1.1
+pluggy==1.7.0
+psycopg-binary==3.3.8
+psycopg==3.3.8
+Pygments==2.21.0
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.3
+rich==13.9.4
+scikit-learn==1.8.0
+scipy==1.18.1
+SQLAlchemy==2.1.8
+threadpoolctl==3.8.0
+typing_extensions==4.16.0
+tzdata==2026.6
+Werkzeug==3.1.9
+wrapt==2.5.2
+WTForms==3.3.2

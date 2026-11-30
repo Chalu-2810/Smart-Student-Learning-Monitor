@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{% include "components/icons.html" %}
+{% set teacher_signup = config.get('ALLOW_PUBLIC_TEACHER_SIGNUP', False) %}
+{% set chosen_role = request.form.get('role', 'student') %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <a class="auth-brand" href="{{ url_for('auth.index') }}" aria-label="Smart Student Learning Monitor, back to home">
+      <svg class="brand-logo-sm" aria-hidden="true"><use href="#i-logo"></use></svg><span>Smart Student Learning Monitor</span>
+    </a>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-sub">{% if teacher_signup %}Join as a student or teacher.{% else %}Join as a student.{% endif %}</p>
+
+    {% include "components/flashes.html" %}
+
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if teacher_signup %}
+      <fieldset class="mb-3">
+        <legend class="form-label">I am a...</legend>
+        <div class="btn-group w-100" role="group">
+          <input type="radio" class="btn-check" name="role" id="role_student" value="student" {% if chosen_role != 'teacher' %}checked{% endif %}>
+          <label class="btn btn-outline-primary" for="role_student">Student</label>
+          <input type="radio" class="btn-check" name="role" id="role_teacher" value="teacher" {% if chosen_role == 'teacher' %}checked{% endif %}>
+          <label class="btn btn-outline-primary" for="role_teacher">Teacher</label>
+        </div>
+      </fieldset>
+      {% else %}
+      <input type="hidden" name="role" value="student">
+      <p class="auth-note">Teacher accounts are created by an institution administrator.</p>
+      {% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="signupName">Full name</label>
+        <input type="text" id="signupName" name="name" class="form-control" placeholder="Your full name" autocomplete="name"
+               value="{{ request.form.get('name', '') }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="signupEmail">Email</label>
+        <input type="email" id="signupEmail" name="email" class="form-control" placeholder="you@example.com"
+               autocomplete="email" value="{{ request.form.get('email', '') }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="signupPassword">Password</label>
+        <div class="pw-field">
+          <input type="password" id="signupPassword" name="password" class="form-control" placeholder="At least 6 characters"
+                 autocomplete="new-password" aria-describedby="pwHelp" data-pw-strength required>
+          <button type="button" class="pw-toggle" data-pw-toggle aria-controls="signupPassword" aria-pressed="false" aria-label="Show password">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+          </button>
+        </div>
+        <div class="pw-meter" id="pwMeter" data-level="0" hidden>
+          <div class="pw-meter-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <span class="pw-meter-label" id="pwMeterLabel" aria-live="polite"></span>
+        </div>
+        <p class="form-text" id="pwHelp">
+          Required: at least <span data-pw-min>6</span> characters. For a stronger password use 10 or more characters with upper and lower case letters, numbers and symbols.
+          The strength meter is guidance only.
+        </p>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="signupConfirm">Confirm password</label>
+        <div class="pw-field">
+          <input type="password" id="signupConfirm" name="confirm_password" class="form-control" placeholder="Repeat password"
+                 autocomplete="new-password" aria-describedby="pwMatch" required>
+          <button type="button" class="pw-toggle" data-pw-toggle aria-controls="signupConfirm" aria-pressed="false" aria-label="Show confirmation password">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+          </button>
+        </div>
+        <p class="form-text" id="pwMatch" aria-live="polite"></p>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Create account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

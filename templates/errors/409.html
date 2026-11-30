@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Conflict{% endblock %}
+{% block content %}
+<div class="error-page">
+  <h1>409</h1>
+  <p>That change conflicts with existing data, so nothing was saved.</p>
+  <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

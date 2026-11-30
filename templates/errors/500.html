@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<div class="error-page">
+  <h1>500</h1>
+  <p>Something went wrong on our end. Please try again.</p>
+  {% if request_id %}<p class="text-muted small">Reference: {{ request_id }}</p>{% endif %}
+  <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

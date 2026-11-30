@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import topic_status %}
+{% block title %}Quiz Result{% endblock %}
+{% block content %}
+{% set passed = attempt.passed() %}
+<div class="quiz-shell stack-lg">
+  <section class="result-hero" aria-labelledby="result-title">
+    <div class="score-ring{% if not passed %} is-low{% endif %}" style="--pct: {{ attempt.percentage }}" role="img" aria-label="Score {{ attempt.score }} out of {{ attempt.total_questions }}, {{ attempt.percentage }} percent">
+      <div><strong class="num">{{ attempt.percentage }}%</strong><span>{{ attempt.score }} / {{ attempt.total_questions }}</span></div>
+    </div>
+    <div>
+      <h1 class="page-title" id="result-title">Quiz result</h1>
+      <p class="page-lead">{{ attempt.topic.title }}</p>
+      <div class="mt-2">{{ topic_status('passed' if passed else 'review') }}</div>
+      <ul class="result-facts">
+        <li><strong class="num">{{ attempt.score }}</strong>Correct</li>
+        <li><strong class="num">{{ attempt.total_questions - attempt.score }}</strong>Incorrect</li>
+        {% if previous %}
+        {% set diff = (attempt.percentage - previous.percentage)|round(1) %}
+        <li><strong class="num">{{ '+' if diff > 0 else '' }}{{ diff }} pts</strong>vs previous attempt ({{ previous.percentage }}%)</li>
+        {% endif %}
+      </ul>
+      <div class="action-row">
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+        <a href="{{ url_for('student.progress') }}" class="btn btn-outline-secondary">View Progress</a>
+        {% if topic_active %}<a href="{{ url_for('student.topic_detail', topic_id=attempt.topic_id) }}" class="btn btn-outline-secondary">Review the lesson</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="glass-card" aria-labelledby="breakdown-title">
+    <h2 class="section-title" id="breakdown-title"><span><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg>Question breakdown</span></h2>
+    {% if breakdown %}
+    <ol class="breakdown">
+      {% for b in breakdown %}
+      <li class="{{ 'is-correct' if b.correct else 'is-wrong' }}">
+        <span class="mark"><svg class="icon" aria-hidden="true"><use href="#{{ 'i-check' if b.correct else 'i-close' }}"></use></svg></span>
+        <div>
+          <div class="bq"><span class="visually-hidden">Question {{ b.number }}, {{ 'correct' if b.correct else 'incorrect' }}. </span>{{ b.number }}. {{ b.question }}</div>
+          <div class="ba">Your answer: {% if b.selected %}{{ b.selected }}. {{ b.selected_text }}{% else %}none{% endif %}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="muted mt-3 mb-0" style="font-size: var(--fs-sm)">Correct answers are not shown, so you can review the lesson and try again.</p>
+    {% else %}
+    <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-quiz"></use></svg><div class="state-title">No answer details</div><div>The per-question details for this attempt are not available.</div></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

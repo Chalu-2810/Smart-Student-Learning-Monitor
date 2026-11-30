@@ -1,0 +1,61 @@
+{# Teacher-page helpers. Status is always icon + text, never colour alone. #}
+
+{% macro difficulty(level) -%}
+  <span class="status-chip diff-{{ level|lower }}">{{ level }}</span>
+{%- endmacro %}
+
+{% macro active_chip(is_active) -%}
+  {%- if is_active -%}
+    <span class="status-chip status-passed"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Active</span>
+  {%- else -%}
+    <span class="status-chip status-pending"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"></use></svg>Inactive</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{# Privacy explanation. The text is fixed and carries no group size or identifier. #}
+{% macro withheld(title, detail) -%}
+  <div class="privacy-state" role="note">
+    <svg class="icon state-icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+    <div><div class="state-title">{{ title }}</div><div>{{ detail }}</div></div>
+  </div>
+{%- endmacro %}
+
+{% macro privacy_banner(text) -%}
+  <p class="privacy-banner"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span>{{ text }}</span></p>
+{%- endmacro %}
+
+{% macro chart(kind, payload, label, extra_class='') -%}
+  <div class="chart-box {{ extra_class }}" data-teacher-chart>
+    <canvas role="img" aria-label="{{ label }}" data-kind="{{ kind }}" data-chart='{{ payload|tojson }}'></canvas>
+    <div class="chart-state is-loading" data-chart-state role="status">Loading chart…</div>
+  </div>
+{%- endmacro %}
+
+{# ---- Phase 6 (intelligence / Data Science Lab) ---- #}
+{% macro intel_tabs(active) -%}
+  <nav class="lab-tabs" aria-label="Intelligence sections">
+    <a href="{{ url_for('intelligence.overview') }}" {% if active == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="{{ url_for('intelligence.lab') }}" {% if active == 'lab' %}aria-current="page"{% endif %}>Data Science Lab</a>
+  </nav>
+{%- endmacro %}
+
+{% macro synthetic_banner(text) -%}
+  <p class="synthetic-banner" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+    <span><strong>Synthetic data.</strong> {{ text }}</span></p>
+{%- endmacro %}
+
+{% macro cap_status(status) -%}
+  {%- set icon = {'implemented': 'i-check', 'partial': 'i-alert', 'planned': 'i-clock', 'unavailable': 'i-eye-off'}[status] -%}
+  <span class="status-chip cap-{{ status }}"><svg class="icon" aria-hidden="true"><use href="#{{ icon }}"></use></svg>{{ status|capitalize }}</span>
+{%- endmacro %}
+
+{% macro metric(label, value, hint='') -%}
+  <div class="metric-card"><div class="metric-label">{{ label }}</div><div class="metric-value num">{{ value if value is not none else 'n/a' }}</div>{% if hint %}<div class="metric-hint">{{ hint }}</div>{% endif %}</div>
+{%- endmacro %}
+
+{% macro lab_chart(spec, label) -%}
+  <div class="chart-box" data-lab-chart>
+    <canvas role="img" aria-label="{{ label }}" data-spec='{{ spec|tojson }}'></canvas>
+    <div class="chart-state is-loading" data-chart-state role="status">Loading chart…</div>
+  </div>
+{%- endmacro %}

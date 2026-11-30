@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Request rejected{% endblock %}
+{% block content %}
+<div class="error-page">
+  <h1>400</h1>
+  <p>Your session expired or the form could not be verified. Go back, reload the page and try again.</p>
+  <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Go Home</a>
+</div>
+{% endblock %}

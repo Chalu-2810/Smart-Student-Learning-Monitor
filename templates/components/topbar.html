@@ -1,0 +1,45 @@
+{# Top bar: sidebar controls, page search (navigation only), signed-in user. No notification bell and no
+   academic-year selector: neither has real data behind it. #}
+{% set name_parts = (current_user.name or '').split() %}
+{% set initials = ((name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else '')) if name_parts else '?')|upper %}
+<header class="app-topbar">
+  <button type="button" class="btn-icon d-lg-none" id="drawerToggle" aria-label="Open navigation menu"
+          aria-controls="appSidebar" aria-expanded="false">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg>
+  </button>
+  <button type="button" class="btn-icon d-none d-lg-inline-grid" id="sidebarToggle" aria-label="Collapse sidebar"
+          aria-controls="appSidebar" aria-expanded="true">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-collapse"></use></svg>
+  </button>
+
+  <div class="topbar-search" role="search">
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
+    <label for="pageSearch" class="visually-hidden">Search pages</label>
+    <input type="search" id="pageSearch" class="form-control" placeholder="Search pages…" autocomplete="off"
+           role="combobox" aria-expanded="false" aria-controls="pageSearchResults" aria-autocomplete="list">
+    <kbd id="searchHint" aria-hidden="true">Ctrl K</kbd>
+    <ul class="search-results" id="pageSearchResults" role="listbox" aria-label="Matching pages" hidden></ul>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="dropdown user-menu">
+    <button class="user-menu-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      <span class="avatar" aria-hidden="true">{{ initials }}</span>
+      <span class="user-menu-text">
+        <span class="user-menu-name">{{ current_user.name }}</span>
+        <span class="user-menu-role">{{ current_user.role }}</span><span class="visually-hidden">, account menu</span>
+      </span>
+      <svg class="icon user-menu-caret" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <div class="dropdown-header">Signed in as <strong>{{ current_user.role }}</strong></div>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-logout"></use></svg> Log out
+        </button>
+      </form>
+    </div>
+  </div>
+</header>

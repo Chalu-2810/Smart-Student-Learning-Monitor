@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% from "components/teacher_macros.html" import withheld, intel_tabs, synthetic_banner, cap_status, metric, lab_chart %}
+{% block title %}Data Science Lab{% endblock %}
+{% block content %}
+{% set avail = ev.available %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Data Science Lab</h1>
+    <p class="page-lead">A read-only look at how the saved student-risk model behaves. Nothing here trains or changes a model, and no student is identified.</p>
+  </div>
+  {% if ev.available %}<a class="btn btn-outline-secondary" href="{{ url_for('intelligence.export_model_evaluation') }}" download>Download evaluation report (CSV)</a>{% endif %}
+</div>
+{{ intel_tabs('lab') }}
+{{ synthetic_banner(ev.warning) }}
+
+<section class="glass-card mb-4" aria-labelledby="mo-title">
+  <h2 class="section-title" id="mo-title"><span><svg class="icon" aria-hidden="true"><use href="#i-intelligence"></use></svg>Model overview</span></h2>
+  {% if info.available %}
+  <dl class="spec-list">
+    <div><dt>Selected model</dt><dd>{{ info.model_name }}</dd></div>
+    <div><dt>Target</dt><dd>{{ info.target or 'Not recorded' }}</dd></div>
+    <div><dt>Features</dt><dd class="num">{{ info.feature_count }}</dd></div>
+    <div><dt>Chosen parameters</dt><dd>{% if info.params %}{% for k, v in info.params.items() %}{{ k }} = {{ v }}{{ '; ' if not loop.last }}{% endfor %}{% else %}Not recorded{% endif %}</dd></div>
+    <div><dt>Artifact size</dt><dd class="num">{{ info.file.size_bytes }} bytes</dd></div>
+    <div><dt>Artifact SHA-256</dt><dd><code>{{ info.file.sha256[:16] }}…</code></dd></div>
+    <div><dt>Runtime libraries</dt><dd>scikit-learn {{ info.library.scikit_learn }}, NumPy {{ info.library.numpy }}, Python {{ info.library.python }}</dd></div>
+    {% if avail %}<div><dt>Evaluation data</dt><dd>{{ ev.split.test_rows }} held-out synthetic rows ({{ ev.split.train_rows }} used for training); verified against the metrics stored at training time</dd></div>{% endif %}
+  </dl>
+  {% else %}
+    {{ withheld('Model information is unavailable', info.reason) }}
+  {% endif %}
+</section>
+
+<section class="glass-card mb-4" aria-labelledby="cap-title">
+  <h2 class="section-title" id="cap-title"><span><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Capability matrix</span></h2>
+  <p class="muted note">A capability is marked implemented only when it has a working backend and valid data. Everything else is labelled honestly.</p>
+  <div class="table-responsive"><table class="table data-table">
+    <caption class="sr-only">Data Science Lab capabilities and whether each is implemented</caption>
+    <thead><tr><th scope="col">Capability</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+    <tbody>{% for r in matrix %}<tr><th scope="row" data-label="Capability">{{ r.name }}</th><td data-label="Status" class="cell-status">{{ cap_status(r.status) }}</td><td data-label="Detail" class="cell-text">{{ r.detail }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+{% if not avail %}
+<section class="glass-card mb-4">{{ withheld('Model evaluation is unavailable', ev.reason) }}</section>
+{% else %}
+<section class="glass-card mb-4" aria-labelledby="perf-title">
+  <h2 class="section-title" id="perf-title"><span><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Performance on the synthetic held-out split</span><span class="status-chip chip-plain">Synthetic</span></h2>
+  <div class="metric-grid">
+    {{ metric('Recall', '%.3f'|format(ev.scores.recall), 'Share of truly at-risk rows found') }}
+    {{ metric('Precision', '%.3f'|format(ev.scores.precision), 'Share of flagged rows truly at risk') }}
+    {{ metric('F1', '%.3f'|format(ev.scores.f1), 'Balance of precision and recall') }}
+    {{ metric('Accuracy', '%.3f'|format(ev.scores.accuracy), 'Misleading when classes are unequal') }}
+    {{ metric('ROC-AUC', '%.3f'|format(ev.roc_auc), 'Ranking quality, 0.5 = chance') }}
+    {{ metric('PR-AUC', '%.3f'|format(ev.pr_auc), 'Average precision; no-skill = ' ~ ev.split.test_prevalence) }}
+    {{ metric('Brier score', '%.3f'|format(ev.brier), 'Lower is better; prevalence-only baseline ' ~ '%.3f'|format(ev.brier_baseline)) }}
+  </div>
+  <div class="grid grid-2 mt-3">
+    <div>
+      <h3 class="sub-title">Confusion matrix (threshold {{ ev.threshold }})</h3>
+      <table class="cm-table"><caption class="sr-only">Confusion matrix of predicted versus actual at-risk status on the held-out rows</caption>
+        <thead><tr><td></td><th scope="col">Predicted not at risk</th><th scope="col">Predicted at risk</th></tr></thead>
+        <tbody><tr><th scope="row">Actually not at risk</th><td class="num">{{ ev.confusion.tn }}<span class="cm-note">true negatives</span></td><td class="num">{{ ev.confusion.fp }}<span class="cm-note">false positives</span></td></tr>
+          <tr><th scope="row">Actually at risk</th><td class="num">{{ ev.confusion.fn }}<span class="cm-note">false negatives</span></td><td class="num">{{ ev.confusion.tp }}<span class="cm-note">true positives</span></td></tr></tbody></table>
+      <p class="muted note">Specificity {{ '%.3f'|format(ev.scores.specificity) }}. Held-out rows: {{ ev.split.test_rows }} ({{ ev.split.test_positives }} at risk).</p>
+    </div>
+    <div>
+      <h3 class="sub-title">How to read this</h3>
+      <ul class="plain-text-list">
+        <li>These rows were never used to fit the model, but they come from the same simulated generator as the training rows.</li>
+        <li>High scores show the model recovers the simulation, not that it can predict real students.</li>
+        <li>The training run chose the model using test-set recall, so these figures are slightly optimistic even for the synthetic data.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card chart-card" aria-labelledby="roc-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="roc-title">ROC curve</h2><span class="status-chip chip-plain">Synthetic</span></div>
+    {{ lab_chart(sp.roc, 'ROC curve of the model with a chance diagonal. Values are in the table that follows.') }}
+    <details class="chart-table"><summary>View ROC data</summary><div class="table-responsive"><table class="table data-table"><caption class="sr-only">ROC curve points</caption><thead><tr><th scope="col">False positive rate</th><th scope="col">True positive rate</th></tr></thead>
+      <tbody>{% for x, y in ev.roc_curve %}<tr><td data-label="False positive rate" class="num">{{ x }}</td><td data-label="True positive rate" class="num">{{ y }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </section>
+  <section class="glass-card chart-card" aria-labelledby="pr-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="pr-title">Precision-recall curve</h2><span class="status-chip chip-plain">Synthetic</span></div>
+    {{ lab_chart(sp.pr, 'Precision-recall curve with a no-skill line. Values are in the table that follows.') }}
+    <details class="chart-table"><summary>View precision-recall data</summary><div class="table-responsive"><table class="table data-table"><caption class="sr-only">Precision-recall curve points</caption><thead><tr><th scope="col">Recall</th><th scope="col">Precision</th></tr></thead>
+      <tbody>{% for x, y in ev.pr_curve %}<tr><td data-label="Recall" class="num">{{ x }}</td><td data-label="Precision" class="num">{{ y }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </section>
+</div>
+
+<div class="grid grid-2 mb-4">
+  <section class="glass-card chart-card" aria-labelledby="cal-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="cal-title">Calibration</h2><span class="status-chip chip-plain">Synthetic</span></div>
+    <p class="muted note">If the model says 70%, about 70% of those rows should be at risk. This model was trained with balanced class weights, which pushes its probabilities upward, so read them as scores rather than true probabilities.</p>
+    {{ lab_chart(sp.calibration, 'Calibration curve: observed at-risk rate against mean predicted probability, with a perfect-calibration diagonal. Values are in the table that follows.') }}
+    <div class="table-responsive"><table class="table data-table"><caption class="sr-only">Calibration bins with sample sizes</caption>
+      <thead><tr><th scope="col">Predicted range</th><th scope="col">Rows</th><th scope="col">Mean predicted</th><th scope="col">Observed rate</th></tr></thead>
+      <tbody>{% for b in ev.calibration %}<tr><td data-label="Predicted range">{{ b.low }}-{{ b.high }}</td><td data-label="Rows" class="num">{{ b.n }}</td>
+        <td data-label="Mean predicted" class="num">{{ b.mean_predicted if b.n else 'No rows' }}</td><td data-label="Observed rate" class="num">{{ b.observed_rate if b.n else 'No rows' }}</td></tr>{% endfor %}</tbody></table></div>
+    <p class="muted note">Bins with few rows are noisy; check the Rows column before trusting a point.</p>
+  </section>
+  <section class="glass-card chart-card" aria-labelledby="hist-title">
+    <div class="chart-card-head"><h2 class="chart-card-title" id="hist-title">Predicted probability distribution</h2><span class="status-chip chip-plain">Synthetic</span></div>
+    {{ lab_chart(sp.histogram, 'Histogram of predicted probabilities on the held-out rows. Values are in the table that follows.') }}
+    <details class="chart-table" open><summary>View histogram data</summary><div class="table-responsive"><table class="table data-table"><caption class="sr-only">Predicted probability histogram</caption>
+      <thead><tr><th scope="col">Predicted range</th><th scope="col">Rows</th></tr></thead>
+      <tbody>{% for n in ev.probability_histogram.counts %}<tr><td data-label="Predicted range">{{ sp.histogram.labels[loop.index0] }}</td><td data-label="Rows" class="num">{{ n }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </section>
+</div>
+
+<section class="glass-card mb-4" aria-labelledby="fi-title">
+  <h2 class="section-title" id="fi-title"><span><svg class="icon" aria-hidden="true"><use href="#i-analytics"></use></svg>Feature analysis</span><span class="status-chip chip-plain">Synthetic</span></h2>
+  <p class="muted note">Importance describes what the model relies on in the simulation. It does not show what causes risk in real students.</p>
+  <div class="grid grid-2">
+    <div class="chart-card">
+      <h3 class="sub-title">Permutation importance (held-out rows)</h3>
+      {{ lab_chart(sp.permutation, 'Top ten features by permutation importance. Values are in the table that follows.') }}
+    </div>
+    <div class="chart-card">
+      <h3 class="sub-title">Model coefficients</h3>
+      {% if sp.coefficients %}{{ lab_chart(sp.coefficients, 'Top ten features by absolute model coefficient. Values are in the table that follows.') }}{% else %}{{ withheld('Coefficients are unavailable', 'This model type does not expose comparable coefficients.') }}{% endif %}
+    </div>
+  </div>
+  <div class="table-responsive mt-3"><table class="table data-table">
+    <caption class="sr-only">Feature importance, coefficients and univariate signal for every feature</caption>
+    <thead><tr><th scope="col">Feature</th><th scope="col">Permutation importance</th><th scope="col">Coefficient</th><th scope="col">Univariate AUC</th><th scope="col">Mean (not at risk)</th><th scope="col">Mean (at risk)</th><th scope="col">Outside live range</th></tr></thead>
+    <tbody>{% set coef = {} %}{% for c in (ev.coefficients or []) %}{% if coef.update({c.feature: c.coefficient}) %}{% endif %}{% endfor %}
+      {% set diag = {} %}{% for d in ev.diagnostics.rows %}{% if diag.update({d.feature: d}) %}{% endif %}{% endfor %}
+      {% for r in ev.permutation_importance %}{% set d = diag[r.feature] %}
+      <tr><th scope="row" data-label="Feature">{{ r.feature }}</th><td data-label="Permutation importance" class="num">{{ r.mean }} ± {{ r.std }}</td>
+        <td data-label="Coefficient" class="num">{{ coef.get(r.feature, 'n/a') }}</td><td data-label="Univariate AUC" class="num">{{ d.univariate_auc }}</td>
+        <td data-label="Mean (not at risk)" class="num">{{ d.mean_not_at_risk }}</td><td data-label="Mean (at risk)" class="num">{{ d.mean_at_risk }}</td>
+        <td data-label="Outside live range" class="num">{% if d.percent_outside_live_range is not none %}{{ d.percent_outside_live_range }}% of rows{% else %}Not bounded{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+<section class="glass-card mb-4" aria-labelledby="fd-title" data-distributions='{{ ev.distributions|tojson }}'>
+  <h2 class="section-title" id="fd-title"><span><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg>Feature distributions</span><span class="status-chip chip-plain">Synthetic training data</span></h2>
+  <div class="filter-bar flat"><div class="filter-field"><label for="dist-feature" class="form-label">Feature</label>
+    <select id="dist-feature" class="form-select" data-dist-select>{% for d in ev.distributions %}<option value="{{ d.feature }}">{{ d.feature }}</option>{% endfor %}</select></div></div>
+  <div class="chart-box" data-dist-chart><canvas role="img" aria-label="Histogram of the selected feature for not-at-risk and at-risk synthetic rows. Class means for every feature are in the feature table above."></canvas>
+    <div class="chart-state is-loading" data-chart-state role="status">Loading chart…</div></div>
+  <p class="muted note">Counts of synthetic rows per value range, split by the synthetic label. Live student distributions are intentionally not shown.</p>
+</section>
+
+<section class="glass-card mb-4" aria-labelledby="dq-title">
+  <h2 class="section-title" id="dq-title"><span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Data-quality diagnostics</span></h2>
+  <div class="metric-grid">
+    {{ metric('Synthetic rows', ev.diagnostics.n_rows, 'Training and test combined') }}
+    {{ metric('Features', ev.diagnostics.n_features) }}
+    {{ metric('Missing cells', ev.diagnostics.missing_cells) }}
+    {{ metric('Duplicate rows', ev.diagnostics.duplicate_rows) }}
+    {{ metric('At-risk share', '%.1f%%'|format(ev.diagnostics.class_balance.at_risk * 100), 'Class balance of the synthetic label') }}
+    {{ metric('Constant features', ev.diagnostics.constant_features|length) }}
+  </div>
+  <h3 class="sub-title">Live application data</h3>
+  <p class="muted">Counts below apply the small-group rules: a total is shown only when it cannot reveal a hidden group.</p>
+  <ul class="plain-list">
+    <li>Students<strong class="num">{{ quality.students if quality.students is not none else 'Withheld' }}</strong></li>
+    <li>Quiz attempts (reported topics)<strong class="num">{{ quality.attempts if quality.attempts is not none else 'Withheld' }}</strong></li>
+    <li>Doubts<strong class="num">{{ quality.doubts if quality.doubts is not none else 'Withheld' }}</strong></li>
+  </ul>
+</section>
+
+<section class="glass-card mb-4" aria-labelledby="lim-title">
+  <h2 class="section-title" id="lim-title"><span><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>Known limitations</span></h2>
+  <ul class="plain-text-list">
+    <li><strong>Simulated labels.</strong> The at-risk label is drawn from a hidden formula, not recorded from real students.</li>
+    <li><strong>Label-dependent features.</strong> In <code>data/generate_synthetic_data.py</code>, doubt_count, open_doubt_count, days_since_last_attempt and score_std are sampled conditionally on the label, and most other behaviour features are shifted by it. In real life, outcomes follow behaviour, not the reverse. This is target leakage in the data generator, and it inflates every score above. The most influential features in the table are exactly those four.</li>
+    <li><strong>Train-serve mismatch.</strong> Several simulated features take values the live definitions cannot produce (see the Outside live range column), so live predictions are extrapolations.</li>
+    <li><strong>Selection on the test set.</strong> The training script picked the final model by its held-out recall, and there is no separate validation split.</li>
+    <li><strong>Uncalibrated bands.</strong> The application's Low, Medium and High bands use fixed cut-offs of 0.35 and 0.65 that were never calibrated.</li>
+    <li><strong>Not production-ready.</strong> Do not use the model's output to make decisions about students.</li>
+  </ul>
+</section>
+{% endif %}
+
+<section class="glass-card mb-4" aria-labelledby="dr-title">
+  <h2 class="section-title" id="dr-title"><span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Drift monitoring</span></h2>
+  {% if drift.available %}
+    <p class="muted note">Population Stability Index of each live feature against the {{ drift.bins }}. {{ drift.note }}</p>
+    <div class="table-responsive"><table class="table data-table"><caption class="sr-only">Population Stability Index for each live feature</caption>
+      <thead><tr><th scope="col">Feature</th><th scope="col">PSI</th><th scope="col">Reading</th></tr></thead>
+      <tbody>{% for r in drift.rows %}<tr><th scope="row" data-label="Feature">{{ r.feature }}</th><td data-label="PSI" class="num">{{ r.psi }}</td><td data-label="Reading">{{ r.band }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+    {{ withheld('Drift monitoring is not available yet', drift.reason) }}
+  {% endif %}
+</section>
+
+<section class="glass-card mb-4" aria-labelledby="dc-title">
+  <h2 class="section-title" id="dc-title"><span><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg>Doubt classifier</span></h2>
+  <p>A small text model for doubts exists in the repository but the application does not use it (doubts are categorised by keyword rules). Evaluation: <strong>unavailable</strong>.</p>
+  <p class="muted">{{ doubt.reason }}</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lab.js') }}"></script>{% endblock %}

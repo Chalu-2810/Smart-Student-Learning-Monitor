@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import topic_status, bar, kpi %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Welcome, {{ current_user.name.split(' ')[0] }}</h1>
+    <p class="page-lead">Here's your learning snapshot for today.</p>
+  </div>
+  <div class="action-row mt-0">
+    <a href="{{ url_for('student.doubt') }}" class="btn btn-outline-primary">Ask a doubt</a>
+    <a href="{{ url_for('student.progress') }}" class="btn btn-outline-primary">My progress</a>
+  </div>
+</div>
+
+<section class="grid grid-kpi mb-4" aria-label="Your numbers">
+  {% call kpi('blue', 'topics', "Today's topic") %}
+    {% if today_topic %}
+      <div class="kpi-value" style="font-size: var(--fs-md);">{{ today_topic.title }}</div>
+    {% else %}
+      <div class="kpi-value muted" style="font-size: var(--fs-md);">No topic yet</div>
+    {% endif %}
+  {% endcall %}
+  {% call kpi('violet', 'target', 'Latest score') %}
+    {% if latest_attempt %}
+      <div class="kpi-value num">{{ latest_attempt.score }}/{{ latest_attempt.total_questions }} <small>{{ latest_attempt.percentage }}%</small></div>
+    {% else %}
+      <div class="kpi-value muted">—</div><div class="kpi-note">No attempts yet</div>
+    {% endif %}
+  {% endcall %}
+  {% call kpi('emerald', 'progress', 'Topics attempted') %}
+    <div class="kpi-value num">{{ topics_attempted }}<small>of {{ total_topics }} · {{ overall_progress }}%</small></div>
+    {{ bar(overall_progress, 'Topics attempted') }}
+  {% endcall %}
+  {% call kpi('amber', 'doubt', 'Doubts submitted') %}
+    <div class="kpi-value num">{{ doubts_count }}</div>
+    <div class="kpi-note">{% if doubts_count %}{{ open_doubts }} not yet reviewed{% else %}Your name is not shown{% endif %}</div>
+  {% endcall %}
+</section>
+
+<div class="grid grid-main-side mb-4">
+  <section class="hero-card" aria-labelledby="today-title">
+    <span class="badge-soft">Today's topic</span>
+    {% if today_topic %}
+      <h2 id="today-title">{{ today_topic.title }}</h2>
+      <p>{{ today_topic.description[:220] }}{% if today_topic.description|length > 220 %}…{% endif %}</p>
+      <div class="action-row">
+        <a href="{{ url_for('student.topic_detail', topic_id=today_topic.id) }}" class="btn btn-primary">Open Lesson</a>
+        <a href="{{ url_for('student.quiz', topic_id=today_topic.id) }}" class="btn btn-outline-primary">Take Quiz</a>
+        <a href="{{ url_for('student.doubt', topic_id=today_topic.id) }}" class="btn btn-outline-secondary">Ask a Doubt</a>
+      </div>
+    {% else %}
+      <h2 id="today-title">No topic yet</h2>
+      <p>No active topics have been published yet. Check back soon.</p>
+    {% endif %}
+  </section>
+
+  <section class="glass-card" aria-labelledby="recent-title">
+    <h2 class="section-title" id="recent-title"><span><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg>Recent quizzes</span></h2>
+    {% if recent_attempts %}
+      <ul class="score-list">
+        {% for r in recent_attempts %}
+        <li class="score-item">
+          <div class="score-item-head">
+            <a href="{{ url_for('student.result', attempt_id=r.attempt.id) }}">{{ r.title }}</a>
+            <span class="num">{{ r.attempt.score }}/{{ r.attempt.total_questions }} · {{ r.attempt.percentage }}%</span>
+          </div>
+          {{ bar(r.attempt.percentage, 'Score for ' ~ r.title) }}
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <svg class="icon state-icon" aria-hidden="true"><use href="#i-quiz"></use></svg>
+        <div class="state-title">No quizzes yet</div>
+        <div>Take your first quiz and your scores will appear here.</div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<section aria-labelledby="topics-title" class="mb-4">
+  <h2 class="section-title" id="topics-title"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>All topics</span></h2>
+  <form method="get" action="{{ url_for('student.dashboard') }}" class="filter-form filter-inline mb-3" role="search" aria-label="Search topics">
+    <div class="filter-field"><label for="tq">Search topics</label><input id="tq" type="search" name="q" maxlength="100" class="form-control" value="{{ topic_filter.q }}"></div>
+    <div class="filter-field"><label for="ts">Status</label><select id="ts" name="status" class="form-select"><option value="">Any</option>
+      {% for k, label in topic_status_labels.items() %}<option value="{{ k }}" {{ 'selected' if topic_filter.status == k }}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="filter-actions"><button type="submit" class="btn btn-primary">Search</button>{% if topic_filter_active %}<a class="btn btn-outline-secondary" href="{{ url_for('student.dashboard') }}">Reset</a>{% endif %}</div>
+  </form>
+  {% if topic_cards %}
+  <div class="topic-grid">
+    {% for c in topic_cards %}
+    <article class="topic-card">
+      <h3><a href="{{ url_for('student.topic_detail', topic_id=c.topic.id) }}">{{ c.topic.title }}</a></h3>
+      {{ topic_status(c.status, c.attempt) }}
+      <div class="topic-meta">{{ c.question_count }} quiz question{{ '' if c.question_count == 1 else 's' }}</div>
+      <div class="topic-actions">
+        {% if c.question_count >= 10 %}<a href="{{ url_for('student.quiz', topic_id=c.topic.id) }}" class="btn btn-sm btn-outline-primary">{{ 'Retake quiz' if c.attempt else 'Take quiz' }}</a>{% endif %}
+        <a href="{{ url_for('student.doubt', topic_id=c.topic.id) }}" class="btn btn-sm btn-outline-secondary">Ask a doubt</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% elif topic_filter_active %}
+  <div class="empty-state glass-card"><svg class="icon state-icon" aria-hidden="true"><use href="#i-topics"></use></svg><div class="state-title">No topics match your search</div><div><a href="{{ url_for('student.dashboard') }}">Reset the search</a></div></div>
+  {% else %}
+  <div class="empty-state glass-card">
+    <svg class="icon state-icon" aria-hidden="true"><use href="#i-topics"></use></svg>
+    <div class="state-title">No topics published yet</div>
+    <div>Your teacher has not published a topic. Check back soon.</div>
+  </div>
+  {% endif %}
+</section>
+
+<a class="insight-callout d-flex align-items-center gap-3 text-decoration-none" href="{{ url_for('intelligence.student') }}">
+  <svg class="icon" aria-hidden="true" style="color: var(--amber)"><use href="#i-insights"></use></svg>
+  <span><strong class="text-white">Learning insights</strong><br><span class="muted">Advisory, rule-based tips from your own quiz and doubt history. They never affect grades or access.</span></span>
+</a>
+{% endblock %}

@@ -1,0 +1,92 @@
+/* Teacher pages (Phase 5): dashboard, topics, quiz management, doubts, analytics, intelligence.
+   Layout and states only; every figure comes from the server (privacy rules applied before rendering). */
+.chart-meta { font-size: var(--fs-sm); }
+.note { font-size: var(--fs-sm); margin: var(--sp-3) 0 0; }
+.sub-title { font-size: var(--fs-base); font-weight: 700; margin: var(--sp-4) 0 var(--sp-2); }
+.req { color: var(--text-secondary); font-weight: 400; font-size: var(--fs-sm); }
+
+/* Privacy messaging */
+.privacy-banner, .synthetic-note { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border); border-radius: var(--r-md); background: rgba(8, 13, 25, 0.35); color: var(--text-secondary); font-size: var(--fs-sm); }
+.privacy-banner .icon { color: var(--cyan); flex: none; margin-top: 0.15rem; }
+.synthetic-note { border-color: rgba(246, 185, 74, 0.35); background: var(--amber-soft); color: var(--text); }
+.synthetic-note .icon { color: var(--amber); flex: none; margin-top: 0.15rem; }
+.privacy-state { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4); border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md); color: var(--text-secondary); }
+.privacy-state .state-icon { width: 32px; height: 32px; flex: none; color: var(--cyan); }
+.privacy-state .state-title { color: var(--text); font-weight: 700; margin-bottom: var(--sp-1); }
+
+/* Chips */
+.chip-plain { background: rgba(162, 176, 199, 0.12); color: var(--text); border-color: var(--border); }
+.diff-easy { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(45, 212, 167, 0.35); }
+.diff-medium { background: var(--amber-soft); color: var(--amber); border-color: rgba(246, 185, 74, 0.35); }
+.diff-difficult { background: var(--red-soft); color: var(--red); border-color: rgba(243, 107, 131, 0.4); }
+
+/* Tables (status column never clipped: it keeps its natural width) */
+.data-table th, .data-table td { vertical-align: middle; }
+.data-table .cell-text { min-width: 14rem; overflow-wrap: anywhere; }
+.data-table .cell-status, .data-table .cell-status .status-chip { white-space: nowrap; }
+.data-table .cell-title { display: block; font-weight: 700; }
+.data-table .cell-sub { display: block; color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 400; }
+.data-table .bar { margin-top: var(--sp-1); min-width: 6rem; }
+.data-table th[scope="row"] { font-weight: 600; }
+.row-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.row-actions form { margin: 0; }
+.status-form { display: flex; gap: var(--sp-2); align-items: center; margin: 0; }
+.status-form .form-select { min-width: 7.5rem; }
+.plain-list { list-style: none; padding: 0; margin: 0; }
+.plain-list li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border); }
+.plain-list li:first-child { border-top: 0; }
+.difficult-list { list-style: none; padding: 0; margin: 0; counter-reset: rank; }
+.difficult-list li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); counter-increment: rank; }
+.difficult-list li:first-child { border-top: 0; }
+.difficult-list li::before { content: counter(rank) "."; color: var(--text-secondary); margin-right: var(--sp-2); }
+.difficult-list li a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Filters */
+.filter-bar { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; padding: var(--sp-4); }
+.filter-field { display: flex; flex-direction: column; min-width: 9rem; }
+.filter-field .form-label { font-size: var(--fs-sm); color: var(--text-secondary); margin-bottom: var(--sp-1); }
+.filter-grow { flex: 1 1 14rem; }
+.filter-actions { display: flex; gap: var(--sp-2); }
+
+/* Forms */
+.form-card { max-width: 46rem; }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* Quiz management */
+.grid-main-side-rev { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); align-items: start; }
+.quiz-progress-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.q-list { list-style: none; padding: 0; margin: 0; }
+.q-item { padding: var(--sp-4) 0; border-top: 1px solid var(--border); }
+.q-item:first-child { border-top: 0; padding-top: 0; }
+.q-head { display: flex; justify-content: space-between; gap: var(--sp-3); align-items: flex-start; }
+.q-text { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.q-options { list-style: none; padding: 0; margin: var(--sp-3) 0 0; display: grid; gap: var(--sp-2); }
+.q-options li { display: flex; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-sm); overflow-wrap: anywhere; }
+.q-options li.is-correct { border-color: rgba(45, 212, 167, 0.5); background: var(--emerald-soft); }
+.q-options .icon { color: var(--emerald); flex: none; margin-top: 0.2rem; }
+.correct-tag { color: var(--emerald); font-weight: 700; font-size: var(--fs-xs); margin-left: var(--sp-1); }
+
+@media (max-width: 992px) { .grid-main-side-rev { grid-template-columns: minmax(0, 1fr); } }
+
+/* Tables become stacked cards on narrow screens, with each cell labelled */
+@media (max-width: 768px) {
+  .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td, .data-table th[scope="row"] { display: block; width: 100%; }
+  .data-table tr { padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+  .data-table td, .data-table th[scope="row"] { padding: var(--sp-1) 0; border: 0; }
+  .data-table td::before, .data-table th[scope="row"]::before { content: attr(data-label); display: block; color: var(--text-secondary); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .data-table .cell-text { min-width: 0; }
+  .status-form { flex-wrap: wrap; }
+  .filter-field { flex: 1 1 100%; }
+  .filter-actions { width: 100%; }
+  .privacy-state { flex-direction: column; }
+  .q-head { flex-direction: column; }
+}
+
+/* Wide tables scroll inside their card instead of widening the page */
+.app-page, .glass-card { min-width: 0; max-width: 100%; }
+.glass-card > .table-responsive { overflow-x: auto; }
+.table-responsive { position: relative; }  /* contains the absolutely positioned .sr-only captions/labels */
+@media (min-width: 769px) { .data-table td[data-label="Date"], .data-table td[data-label="Created"] { white-space: nowrap; } }

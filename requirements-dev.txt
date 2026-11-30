@@ -1,0 +1,7 @@
+# Development / CI only. Install with:
+#   pip install -r requirements-dev.txt -c constraints.txt
+-r requirements.txt
+
+pytest==9.2.0
+# Parses .github/workflows/*.yml and render.yaml in tests/test_deployment_config.py (not a runtime dependency).
+PyYAML==6.0.3

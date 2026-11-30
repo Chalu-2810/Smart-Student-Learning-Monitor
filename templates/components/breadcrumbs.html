@@ -1,0 +1,49 @@
+{# Breadcrumb trail derived from the endpoint, so existing page templates are untouched. Shown only when the trail
+   has more than one step. Page titles (e.g. a topic title) are used only when the view passed `topic`. #}
+{% set ep = request.endpoint %}
+{% set home = {'label': 'Dashboard', 'url': url_for('student.dashboard' if current_user.is_student() else 'teacher.dashboard')} %}
+{% set crumbs = [] %}
+{% if ep == 'student.topic_detail' and topic is defined %}
+  {% set crumbs = [home, {'label': topic.title}] %}
+{% elif ep == 'student.quiz' and topic is defined %}
+  {% set crumbs = [home, {'label': topic.title, 'url': url_for('student.topic_detail', topic_id=topic.id)}, {'label': 'Quiz'}] %}
+{% elif ep == 'student.result' %}
+  {% set crumbs = [home, {'label': 'Quiz result'}] %}
+{% elif ep == 'student.doubt' %}
+  {% set crumbs = [home, {'label': 'Ask a Doubt'}] %}
+{% elif ep == 'student.progress' %}
+  {% set crumbs = [home, {'label': 'My Progress'}] %}
+{% elif ep == 'intelligence.student' %}
+  {% set crumbs = [home, {'label': 'Learning Insights'}] %}
+{% elif ep == 'teacher.topics' %}
+  {% set crumbs = [home, {'label': 'Topics'}] %}
+{% elif ep == 'teacher.create_topic' %}
+  {% set crumbs = [home, {'label': 'Topics', 'url': url_for('teacher.topics')}, {'label': 'Create topic'}] %}
+{% elif ep == 'teacher.edit_topic' %}
+  {% set crumbs = [home, {'label': 'Topics', 'url': url_for('teacher.topics')}, {'label': 'Edit topic'}] %}
+{% elif ep == 'teacher.manage_quiz' and topic is defined %}
+  {% set crumbs = [home, {'label': 'Topics', 'url': url_for('teacher.topics')}, {'label': 'Quiz: ' ~ topic.title}] %}
+{% elif ep == 'teacher.doubts' %}
+  {% set crumbs = [home, {'label': 'Doubts'}] %}
+{% elif ep == 'teacher.analytics_page' %}
+  {% set crumbs = [home, {'label': 'Analytics'}] %}
+{% elif ep == 'teacher.analytics_topic' and topic is defined %}
+  {% set crumbs = [home, {'label': 'Analytics', 'url': url_for('teacher.analytics_page')}, {'label': topic.title}] %}
+{% elif ep == 'intelligence.overview' %}
+  {% set crumbs = [home, {'label': 'Intelligence'}] %}
+{% elif ep == 'intelligence.lab' %}
+  {% set crumbs = [home, {'label': 'Intelligence', 'url': url_for('intelligence.overview')}, {'label': 'Data Science Lab'}] %}
+{% endif %}
+{% if crumbs|length > 1 %}
+<nav aria-label="Breadcrumb">
+  <ol class="breadcrumb">
+    {% for crumb in crumbs %}
+      {% if loop.last %}
+      <li class="breadcrumb-item active" aria-current="page">{{ crumb.label }}</li>
+      {% else %}
+      <li class="breadcrumb-item"><a href="{{ crumb.url }}">{{ crumb.label }}</a></li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}

@@ -1,0 +1,48 @@
+{# Left navigation. The active item is derived from request.endpoint, so child templates need no changes.
+   Only real, existing routes are listed: no Teachers/Settings/Help items, no notification entries. #}
+{% if current_user.is_student() %}
+  {% set nav_items = [
+    {'label': 'Dashboard', 'endpoint': 'student.dashboard', 'icon': 'i-home',
+     'group': ['student.dashboard', 'student.topic_detail', 'student.quiz', 'student.result']},
+    {'label': 'Ask a Doubt', 'endpoint': 'student.doubt', 'icon': 'i-doubt', 'group': ['student.doubt']},
+    {'label': 'My Progress', 'endpoint': 'student.progress', 'icon': 'i-progress', 'group': ['student.progress']},
+    {'label': 'Learning Insights', 'endpoint': 'intelligence.student', 'icon': 'i-insights', 'group': ['intelligence.student']},
+  ] %}
+  {% set insights_endpoint = 'intelligence.student' %}
+{% else %}
+  {% set nav_items = [
+    {'label': 'Dashboard', 'endpoint': 'teacher.dashboard', 'icon': 'i-home', 'group': ['teacher.dashboard']},
+    {'label': 'Topics', 'endpoint': 'teacher.topics', 'icon': 'i-topics',
+     'group': ['teacher.topics', 'teacher.create_topic', 'teacher.edit_topic', 'teacher.manage_quiz']},
+    {'label': 'Doubts', 'endpoint': 'teacher.doubts', 'icon': 'i-doubt', 'group': ['teacher.doubts']},
+    {'label': 'Analytics', 'endpoint': 'teacher.analytics_page', 'icon': 'i-analytics', 'group': ['teacher.analytics_page', 'teacher.analytics_topic']},
+    {'label': 'Intelligence', 'endpoint': 'intelligence.overview', 'icon': 'i-intelligence', 'group': ['intelligence.overview', 'intelligence.lab']},
+  ] %}
+  {% set insights_endpoint = 'intelligence.overview' %}
+{% endif %}
+<aside class="app-sidebar" id="appSidebar" aria-label="Sidebar">
+  <a class="sidebar-brand" href="{{ url_for('auth.index') }}">
+    <svg class="brand-logo" aria-hidden="true" focusable="false"><use href="#i-logo"></use></svg>
+    <span class="sidebar-label">Smart Student<br>Learning Monitor</span>
+  </a>
+  <nav aria-label="Main navigation">
+    <ul class="sidebar-nav">
+      {% for item in nav_items %}
+      <li>
+        <a class="sidebar-link{% if request.endpoint in item.group %} active{% endif %}" href="{{ url_for(item.endpoint) }}"
+           title="{{ item.label }}"{% if request.endpoint in item.group %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#{{ item.icon }}"></use></svg>
+          <span class="sidebar-label">{{ item.label }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <a class="promo-card promo-link" href="{{ url_for(insights_endpoint) }}">
+      <svg class="icon promo-icon" aria-hidden="true" focusable="false"><use href="#i-insights"></use></svg>
+      <span class="promo-title">AI-assisted insights</span>
+      <span class="promo-sub">Advisory only. Predictions never decide grades or access.</span>
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Smart Student Learning Monitoring System{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+{% include "components/icons.html" %}
+<div class="landing">
+  <header class="landing-nav">
+    <a class="landing-brand" href="{{ url_for('auth.index') }}" aria-label="Smart Student Learning Monitor home">
+      <svg class="brand-logo-sm" aria-hidden="true"><use href="#i-logo"></use></svg>
+      <span>Smart Student<br>Learning Monitor</span>
+    </a>
+    <nav class="landing-nav-actions" aria-label="Account">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">Log in</a>
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-primary">Get started</a>
+    </nav>
+  </header>
+
+  {% include "components/flashes.html" %}
+
+  <section class="landing-hero" aria-labelledby="hero-title">
+    <div class="landing-hero-copy">
+      <span class="landing-kicker">Privacy-first classroom platform</span>
+      <h1 id="hero-title">Know how every learner is doing, <span class="text-gradient">without exposing who they are.</span></h1>
+      <p class="landing-sub">
+        Students get a focused daily topic, quizzes scored on the server and a safe place to ask doubts without putting a name on them.
+        Teachers get class-level insight and advisory AI signals, never a list of who asked what.
+      </p>
+      <div class="landing-cta">
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Get started
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        <a href="{{ url_for('auth.login', role='student') }}" class="btn btn-outline-primary btn-lg">Student login</a>
+        <a href="{{ url_for('auth.login', role='teacher') }}" class="btn btn-outline-primary btn-lg">Teacher login</a>
+      </div>
+      <p class="landing-signup">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
+    </div>
+
+    <div class="landing-hero-art" aria-hidden="true">
+      <svg viewBox="0 0 520 400" role="presentation" focusable="false">
+        <defs>
+          <linearGradient id="art-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#27c8f5"/><stop offset="1" stop-color="#9875ff"/></linearGradient>
+          <linearGradient id="art-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27c8f5" stop-opacity=".28"/><stop offset="1" stop-color="#27c8f5" stop-opacity="0"/></linearGradient>
+          <radialGradient id="art-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9875ff" stop-opacity=".35"/><stop offset="1" stop-color="#9875ff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="270" cy="200" r="190" fill="url(#art-glow)"/>
+        <rect x="40" y="48" width="440" height="288" rx="22" fill="#111b2d" stroke="#2a3a55"/>
+        <rect x="40" y="48" width="440" height="40" rx="22" fill="#17243a"/>
+        <circle cx="66" cy="68" r="5" fill="#f36b83"/><circle cx="84" cy="68" r="5" fill="#f6b94a"/><circle cx="102" cy="68" r="5" fill="#2dd4a7"/>
+        <rect x="64" y="108" width="92" height="52" rx="12" fill="#27c8f5" fill-opacity=".14" stroke="#27c8f5" stroke-opacity=".4"/>
+        <rect x="170" y="108" width="92" height="52" rx="12" fill="#9875ff" fill-opacity=".16" stroke="#9875ff" stroke-opacity=".4"/>
+        <rect x="276" y="108" width="92" height="52" rx="12" fill="#2dd4a7" fill-opacity=".14" stroke="#2dd4a7" stroke-opacity=".4"/>
+        <rect x="382" y="108" width="74" height="52" rx="12" fill="#f6b94a" fill-opacity=".15" stroke="#f6b94a" stroke-opacity=".4"/>
+        <g fill="#a2b0c7" fill-opacity=".7"><rect x="76" y="120" width="40" height="6" rx="3"/><rect x="182" y="120" width="40" height="6" rx="3"/><rect x="288" y="120" width="40" height="6" rx="3"/><rect x="394" y="120" width="30" height="6" rx="3"/></g>
+        <g fill="#f1f5fc"><rect x="76" y="136" width="56" height="12" rx="4"/><rect x="182" y="136" width="48" height="12" rx="4"/><rect x="288" y="136" width="62" height="12" rx="4"/><rect x="394" y="136" width="44" height="12" rx="4"/></g>
+        <rect x="64" y="176" width="260" height="140" rx="14" fill="#0d1525" stroke="#2a3a55"/>
+        <path d="M78 290 L120 262 L160 274 L202 232 L244 246 L286 204 L310 214 L310 304 L78 304 Z" fill="url(#art-fill)"/>
+        <path d="M78 290 L120 262 L160 274 L202 232 L244 246 L286 204 L310 214" fill="none" stroke="url(#art-line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#080d19" stroke="#27c8f5" stroke-width="2.5"><circle cx="120" cy="262" r="5"/><circle cx="202" cy="232" r="5"/><circle cx="286" cy="204" r="5"/></g>
+        <rect x="338" y="176" width="118" height="140" rx="14" fill="#0d1525" stroke="#2a3a55"/>
+        <circle cx="397" cy="236" r="34" fill="none" stroke="#1d2b44" stroke-width="14"/>
+        <circle cx="397" cy="236" r="34" fill="none" stroke="#2dd4a7" stroke-width="14" stroke-dasharray="118 96" transform="rotate(-90 397 236)"/>
+        <circle cx="397" cy="236" r="34" fill="none" stroke="#9875ff" stroke-width="14" stroke-dasharray="56 158" stroke-dashoffset="-122" transform="rotate(-90 397 236)"/>
+        <g fill="#a2b0c7" fill-opacity=".7"><rect x="356" y="290" width="82" height="6" rx="3"/></g>
+        <g stroke="#27c8f5" stroke-opacity=".55" stroke-width="1.6" fill="none"><path d="M480 120 C 505 120 505 210 480 210"/><path d="M40 250 C 14 250 14 330 40 330"/></g>
+        <g fill="#111b2d" stroke="#9875ff" stroke-width="2"><circle cx="500" cy="165" r="9"/><circle cx="20" cy="290" r="9"/></g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="features-title">
+    <h2 id="features-title" class="landing-h2">Everything a classroom needs, in one place</h2>
+    <div class="landing-grid">
+      <article class="landing-card">
+        <div class="landing-icon tone-cyan"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></div>
+        <h3>Student monitoring</h3>
+        <p>A focused daily topic and a personal progress view across topics and quizzes for every student.</p>
+      </article>
+      <article class="landing-card">
+        <div class="landing-icon tone-violet"><svg class="icon" aria-hidden="true"><use href="#i-analytics"></use></svg></div>
+        <h3>Learning analytics</h3>
+        <p>Class-level trends and difficult topics for teachers. Groups smaller than 5 students are never broken out.</p>
+      </article>
+      <article class="landing-card">
+        <div class="landing-icon tone-emerald"><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg></div>
+        <h3>Quizzes</h3>
+        <p>10-question quizzes scored securely on the server, with results in seconds.</p>
+      </article>
+      <article class="landing-card">
+        <div class="landing-icon tone-amber"><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg></div>
+        <h3>Doubt management</h3>
+        <p>Students ask without their name attached. Teachers see the topic, category and status, never a name.</p>
+      </article>
+      <article class="landing-card">
+        <div class="landing-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-insights"></use></svg></div>
+        <h3>AI-assisted insights</h3>
+        <p>Advisory learning signals from machine-learning models trained on synthetic data. Predictions never decide grades or access.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section landing-principles" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" class="landing-h2">Privacy by design</h2>
+    <ul class="principle-list">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span><strong>Doubts without names.</strong> Teachers never see a name next to a doubt.</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span><strong>Small-group protection.</strong> Statistics describing fewer than 5 students are not shown.</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span><strong>Role-based access.</strong> Students and teachers each see only their own pages.</span></li>
+    </ul>
+  </section>
+
+  <section class="landing-band" aria-labelledby="cta-title">
+    <h2 id="cta-title">Ready to try it?</h2>
+    <div class="landing-cta">
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Get started</a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">Log in</a>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="landing-footer-brand">
+      <svg class="brand-logo-sm" aria-hidden="true"><use href="#i-logo"></use></svg>
+      <span>Smart Student Learning Monitor</span>
+    </div>
+    <nav aria-label="Footer"><a href="{{ url_for('auth.login') }}">Log in</a><a href="{{ url_for('auth.signup') }}">Sign up</a></nav>
+    <p class="landing-footer-note">AI-assisted insights are advisory only and never decide grades or access.</p>
+  </footer>
+</div>
+{% endblock %}

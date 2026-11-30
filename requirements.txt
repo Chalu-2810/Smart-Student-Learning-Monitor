@@ -1,0 +1,24 @@
+# Runtime dependencies - every version is pinned to the exact release the test suite passes on.
+# Transitive dependencies are pinned in constraints.txt:
+#   pip install -r requirements.txt -c constraints.txt
+
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Werkzeug==3.1.9
+SQLAlchemy==2.1.8
+Flask-Migrate==4.1.0
+# CSRF protection and rate limiting (in-memory limiter storage; see docs/SECURITY.md)
+Flask-WTF==1.2.2
+Flask-Limiter==3.12
+
+# ML stack. scikit-learn MUST stay at the version that produced models_ml/*.joblib.
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.8.0
+joblib==1.6.0
+scipy==1.18.1
+
+# Production web server and PostgreSQL driver (Neon)
+gunicorn==23.0.0; platform_system != "Windows"
+psycopg[binary]==3.3.8

@@ -1,0 +1,38 @@
+/* Phase 8: accessibility and consistency refinements (extends the existing tokens; no second design system). */
+
+/* WCAG 2.2 target size (2.5.8): stand-alone links in lists, tables, cards and breadcrumbs get a 24px minimum. */
+#main-content :is(td, th, li, h3, h4, .topic-card, .section-title, .breadcrumb, .page-lead, .auth-switch, .small) a:not(.btn),
+.kpi-note a, .landing-signup a, .landing-nav a:not(.btn), .landing-footer a, footer a, .auth-card a:not(.btn), .public-footer a { display: inline-block; min-height: 24px; line-height: 24px; }
+summary { min-height: 24px; }
+#main-content a.small, #main-content p > a.stand-alone { display: inline-block; min-height: 24px; line-height: 24px; }
+.form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0; }
+details > summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Scrollable tables: keyboard-focusable region with edge shadows as a visual cue that more content exists. */
+.table-responsive { background:
+  linear-gradient(to right, var(--surface, #0f172a) 30%, transparent) left center / 24px 100% no-repeat local,
+  linear-gradient(to left, var(--surface, #0f172a) 30%, transparent) right center / 24px 100% no-repeat local,
+  linear-gradient(to right, rgba(0,0,0,.45), transparent) left center / 12px 100% no-repeat scroll,
+  linear-gradient(to left, rgba(0,0,0,.45), transparent) right center / 12px 100% no-repeat scroll; }
+.table-responsive:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.scroll-hint { display: none; font-size: var(--fs-sm, .85rem); color: var(--text-secondary, #94a3b8); margin: .25rem 0 0; }
+.table-responsive.has-scroll + .scroll-hint { display: block; }
+
+/* Confirmation dialog (native <dialog>: focus trap and Escape come from the browser). */
+.confirm-dialog { max-width: min(28rem, calc(100vw - 2rem)); width: 100%; padding: 1.25rem; border-radius: var(--r-lg, 16px);
+  border: 1px solid var(--border-strong, #334155); background: var(--surface-elevated, #16213a); color: var(--text, #e5edf7); }
+.confirm-dialog::backdrop { background: rgba(3, 7, 18, .72); }
+.confirm-title { font-size: var(--fs-lg, 1.15rem); margin: 0 0 .5rem; }
+.confirm-text { margin: 0 0 1rem; overflow-wrap: anywhere; }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+@media (max-width: 480px) { .confirm-actions .btn { flex: 1 1 100%; } }
+
+/* Disabled and busy controls read as unavailable without relying on colour alone. */
+.btn:disabled, .btn.disabled, button[aria-busy="true"] { cursor: not-allowed; opacity: .6; }
+button[aria-busy="true"]::after { content: ""; display: inline-block; width: .7em; height: .7em; margin-left: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -.05em; }
+.form-control[aria-invalid="true"], .form-select[aria-invalid="true"] { border-color: var(--red, #f87171); }
+.field-error { color: var(--red, #fca5a5); font-size: var(--fs-sm, .85rem); margin: .25rem 0 0; }
+.field-error::before { content: "Error: "; font-weight: 600; }
+
+/* Forced-colours and zoom resilience. */
+@media (forced-colors: active) { .series-toggle[aria-pressed="true"] { border-width: 2px; } .table-responsive { background: none; } }

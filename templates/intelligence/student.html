@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Learning Insights{% endblock %}
+{% block content %}
+{% set f = result.features %}
+{% set has_data = (f.attempt_count or 0) > 0 %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Learning Insights</h1>
+    <p class="page-lead">Advisory tips from your own quiz and doubt history. They never affect grades or access.</p>
+  </div>
+  <span class="badge-synthetic status-chip">Experimental · synthetic training data</span>
+</div>
+
+<div class="stack-lg">
+{% if not has_data %}
+  <section class="glass-card empty-state">
+    <svg class="icon state-icon" aria-hidden="true"><use href="#i-insights"></use></svg>
+    <div class="state-title">Not enough data yet</div>
+    <div>Insights need at least one quiz attempt. Take a quiz and come back.</div>
+    <div class="action-row" style="justify-content: center"><a class="btn btn-primary" href="{{ url_for('student.dashboard') }}">Go to dashboard</a></div>
+  </section>
+{% else %}
+  <section class="glass-card" aria-labelledby="priority-title">
+    <div class="risk-card">
+      <div class="risk-level risk-{{ result.risk_level|lower }}" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#{{ 'i-check' if result.risk_level == 'Low' else 'i-alert' }}"></use></svg></div>
+      <div>
+        <h2 class="section-title mb-1" id="priority-title">{{ result.risk_level }} support priority</h2>
+        <div class="num">Estimated risk probability: <strong>{{ (result.risk_probability*100)|round(1) }}%</strong></div>
+        <p class="muted mb-0" style="font-size: var(--fs-sm)">An experimental screening estimate, not a judgment of ability. Model: {{ result.model }}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass-card" aria-labelledby="facts-title">
+    <h2 class="section-title" id="facts-title"><span><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg>What this is based on</span></h2>
+    <ul class="fact-list">
+      <li><strong class="num">{{ f.attempt_count|int }}</strong><span>Quizzes taken</span></li>
+      <li><strong class="num">{{ f.avg_score|round(1) }}%</strong><span>Average score</span></li>
+      <li><strong class="num">{{ (f.pass_rate*100)|round|int }}%</strong><span>Attempts passed (40% or more)</span></li>
+      <li><strong class="num">{{ (f.completion_rate*100)|round|int }}%</strong><span>Topics attempted</span></li>
+      <li><strong class="num">{{ f.days_since_last_attempt|int }}</strong><span>Days since last quiz</span></li>
+      <li><strong class="num">{{ f.open_doubt_count|int }}</strong><span>Doubts not yet resolved</span></li>
+    </ul>
+  </section>
+
+  <div class="grid grid-2">
+    <section class="glass-card" aria-labelledby="signals-title">
+      <h2 class="section-title" id="signals-title"><span><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>Signals to review</span></h2>
+      {% if result.explanations %}
+      <ul class="signal-list">
+        {% for e in result.explanations %}<li><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><span>{{ e.label }}</span></li>{% endfor %}
+      </ul>
+      {% else %}
+      <ul class="signal-list is-ok"><li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>No strong warning signals were detected.</span></li></ul>
+      {% endif %}
+      <p class="muted mt-3 mb-0" style="font-size: var(--fs-xs)">These come from simple fixed rules on your own numbers. They are not an explanation of the model's calculation.</p>
+    </section>
+    <section class="glass-card" aria-labelledby="next-title">
+      <h2 class="section-title" id="next-title"><span><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Suggested next steps</span></h2>
+      <ul class="signal-list is-ok">
+        {% for r in result.recommendations %}<li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>{{ r }}</span></li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="glass-card synthetic-note">
+    <svg class="icon" aria-hidden="true" style="color: #c4b0ff; flex: 0 0 1.25rem"><use href="#i-shield"></use></svg>
+    <p class="mb-0 muted" style="font-size: var(--fs-sm)">The risk estimate comes from a model trained on generated (synthetic) data, so it has not been validated on real students. Use it as a prompt to review your work, not as a verdict. Only you can see this page.</p>
+  </section>
+{% endif %}
+</div>
+{% endblock %}

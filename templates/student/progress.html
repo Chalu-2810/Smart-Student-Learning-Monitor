@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import topic_status, bar, kpi %}
+{% block title %}My Progress{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Learning Progress</h1>
+    <p class="page-lead">Based only on your own quiz attempts and doubts.</p>
+  </div>
+</div>
+
+<section class="grid grid-kpi mb-4" aria-label="Summary">
+  {% call kpi('blue', 'progress', 'Topics attempted') %}
+    <div class="kpi-value num">{{ summary.topics_attempted }}<small>of {{ summary.topics_total }} · {{ overall_progress }}%</small></div>
+    {{ bar(overall_progress, 'Topics attempted') }}
+  {% endcall %}
+  {% call kpi('violet', 'quiz', 'Quizzes taken') %}
+    <div class="kpi-value num">{{ summary.attempts }}</div>
+  {% endcall %}
+  {% call kpi('emerald', 'target', 'Average (latest per topic)') %}
+    {% if summary.average_latest is not none %}<div class="kpi-value num">{{ summary.average_latest }}%</div>
+    {% else %}<div class="kpi-value muted">—</div><div class="kpi-note">No attempts yet</div>{% endif %}
+  {% endcall %}
+  {% call kpi('amber', 'insights', 'Best score') %}
+    {% if summary.best is not none %}<div class="kpi-value num">{{ summary.best }}%</div>
+    {% else %}<div class="kpi-value muted">—</div><div class="kpi-note">No attempts yet</div>{% endif %}
+  {% endcall %}
+</section>
+
+<section class="glass-card filter-card mb-4" aria-labelledby="filter-title">
+  <details class="filter-panel" data-filter-panel open>
+    <summary id="filter-title"><svg class="icon" aria-hidden="true"><use href="#i-insights"></use></svg>Filter attempts{% if filtered %}<span class="filter-badge">Active</span>{% endif %}</summary>
+    <form method="get" action="{{ url_for('student.progress') }}" class="filter-form" novalidate>
+      <div class="filter-field"><label for="f-topic">Topic</label>
+        <select id="f-topic" name="topic_id" class="form-select"><option value="">All topics</option>
+          {% for t in topics %}<option value="{{ t.id }}" {{ 'selected' if f.topic_id == t.id }}>{{ t.title }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="f-perf">Performance</label>
+        <select id="f-perf" name="performance" class="form-select"><option value="">Any</option>
+          {% for k, label in performance_labels.items() %}<option value="{{ k }}" {{ 'selected' if f.performance == k }}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="f-from">From</label><input id="f-from" type="date" name="from" class="form-control" value="{{ f['from'].isoformat() if f['from'] }}"></div>
+      <div class="filter-field"><label for="f-to">To</label><input id="f-to" type="date" name="to" class="form-control" value="{{ f['to'].isoformat() if f['to'] }}"></div>
+      <div class="filter-actions"><button type="submit" class="btn btn-primary" data-busy="Applying…">Apply</button>
+        {% if filtered %}<a class="btn btn-outline-secondary" href="{{ url_for('student.progress') }}">Reset filters</a>{% endif %}</div>
+    </form>
+    {% for e in filter_errors %}<p class="filter-error" role="alert">{{ e }}</p>{% endfor %}
+  </details>
+</section>
+
+<section class="glass-card chart-card mb-4" aria-labelledby="trend-title">
+  <div class="chart-card-head">
+    <h2 class="chart-card-title" id="trend-title"><span class="icon-tile" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg></span>Score trend</h2>
+    <span class="muted" style="font-size: var(--fs-sm)">Each quiz attempt, oldest to newest</span>
+  </div>
+  {% if history|length >= 2 %}
+  <div class="chart-box" data-score-trend>
+    <canvas role="img" aria-label="Line chart of your quiz percentages over time; the same values are in the table that follows" data-points='{{ history|tojson }}'></canvas>
+    <div class="chart-state is-loading" data-chart-state role="status">Loading chart…</div>
+  </div>
+  {% elif history %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-progress"></use></svg><div class="state-title">One attempt so far</div><div>Take another quiz to see a trend. Your first score was {{ history[0].percentage }}% in {{ history[0].title }}.</div></div>
+  {% elif filtered and total_attempts %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-progress"></use></svg><div class="state-title">No attempts match these filters</div><div><a href="{{ url_for('student.progress') }}">Reset filters</a> to see all {{ total_attempts }} of your attempts.</div></div>
+  {% else %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-progress"></use></svg><div class="state-title">No quiz attempts yet</div><div>Your score trend appears here after you take a quiz.</div></div>
+  {% endif %}
+  {% if history %}
+  <div class="sr-only"><table class="chart-data">
+    <caption>Quiz scores, oldest first</caption>
+    <thead><tr><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">Score</th><th scope="col">Percentage</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td>{{ h.when }}</td><td>{{ h.title }}</td><td>{{ h.score }}/{{ h.total }}</td><td>{{ h.percentage }}%</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="glass-card mb-4" aria-labelledby="history-title">
+  <h2 class="section-title" id="history-title"><span><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg>Attempt history{% if filtered %} <small class="muted">(filtered)</small>{% endif %}</span>
+    {% if attempt_rows %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('student.attempts_csv', **csv_args) }}" download>Download CSV</a>{% endif %}</h2>
+  {% if attempt_rows %}
+  <div class="table-responsive"><table class="table data-table">
+    <thead><tr><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">Score</th><th scope="col">Result</th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead>
+    <tbody>{% for a in attempt_rows %}<tr class="attempt-row"><td>{{ a.when }}</td><td>{{ a.title }}</td><td>{{ a.score }}/{{ a.total }} · {{ a.percentage }}%</td><td>{{ 'Passed' if a.passed else 'Needs review' }}</td><td><a href="{{ url_for('student.result', attempt_id=a.id) }}">Breakdown</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% elif filtered and total_attempts %}
+  <div class="empty-state"><div class="state-title">No attempts match these filters</div><div><a href="{{ url_for('student.progress') }}">Reset filters</a></div></div>
+  {% else %}
+  <div class="empty-state"><div class="state-title">No attempts yet</div><div>Take a quiz and it will be listed here.</div></div>
+  {% endif %}
+</section>
+
+<section class="glass-card" aria-labelledby="topics-title">
+  <h2 class="section-title" id="topics-title"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>By topic</span></h2>
+  {% if rows %}
+    {% for row in rows %}
+    <div class="progress-row">
+      <div>
+        <h3><a href="{{ url_for('student.topic_detail', topic_id=row.topic.id) }}" class="text-reset text-decoration-none">{{ row.topic.title }}</a></h3>
+        {{ topic_status(row.status, row.attempt) }}
+        <span class="muted ms-2" style="font-size: var(--fs-sm)">{{ row.doubts }} doubt{{ '' if row.doubts == 1 else 's' }} submitted</span>
+      </div>
+      <div class="row-score">
+        {% if row.attempt %}
+          <div class="fw-bold">{{ row.attempt.score }}/{{ row.attempt.total_questions }}</div>
+          <a href="{{ url_for('student.result', attempt_id=row.attempt.id) }}" class="small">Breakdown</a>
+        {% elif row.question_count >= 10 %}
+          <a href="{{ url_for('student.quiz', topic_id=row.topic.id) }}" class="btn btn-sm btn-primary">Take Quiz</a>
+        {% else %}
+          <span class="muted" style="font-size: var(--fs-sm)">{{ row.question_count }}/10 questions</span>
+        {% endif %}
+      </div>
+      {% if row.attempt %}{{ bar(row.attempt.percentage, 'Latest score for ' ~ row.topic.title) }}{% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-topics"></use></svg><div class="state-title">No topics available yet</div><div>Your teacher has not published a topic.</div></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

@@ -1,0 +1,36 @@
+{# Shared student-page helpers. Status is always icon + text, never colour alone. #}
+{% macro topic_status(status, attempt=None) -%}
+  {%- if status == 'passed' -%}
+    <span class="status-chip status-passed"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Passed{% if attempt %} · {{ attempt.percentage }}%{% endif %}</span>
+  {%- elif status == 'review' -%}
+    <span class="status-chip status-review"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>Needs review{% if attempt %} · {{ attempt.percentage }}%{% endif %}</span>
+  {%- elif status == 'ready' -%}
+    <span class="status-chip status-ready"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Ready for quiz</span>
+  {%- else -%}
+    <span class="status-chip status-pending"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Quiz not ready</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro doubt_status(status) -%}
+  {%- if status == 'Resolved' -%}
+    <span class="status-chip status-resolved"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Resolved</span>
+  {%- elif status == 'Reviewed' -%}
+    <span class="status-chip status-reviewed"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>Reviewed</span>
+  {%- else -%}
+    <span class="status-chip status-new"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>{{ status or 'New' }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro bar(pct, label) -%}
+  <div class="bar{% if pct < 40 %} is-low{% endif %}" role="progressbar" aria-label="{{ label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct|round|int }}"><span style="width: {{ [[pct, 0]|max, 100]|min }}%"></span></div>
+{%- endmacro %}
+
+{% macro kpi(tone, icon, label) -%}
+  <div class="kpi-tile kpi-{{ tone }}">
+    <div class="kpi-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-{{ icon }}"></use></svg></div>
+    <div class="kpi-body">
+      <div class="kpi-label">{{ label }}</div>
+      {{ caller() }}
+    </div>
+  </div>
+{%- endmacro %}

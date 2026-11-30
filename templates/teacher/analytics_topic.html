@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "components/teacher_macros.html" import withheld, privacy_banner %}
+{% block title %}Question analysis - {{ topic.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Question analysis</h1>
+    <p class="page-lead">{{ topic.title }}</p>
+  </div>
+  <div class="export-bar"><a class="btn btn-outline-secondary" href="{{ url_for('teacher.export_question_analysis', topic_id=topic.id) }}" download>Download CSV</a>
+  <a href="{{ url_for('teacher.analytics_page') }}" class="btn btn-outline-secondary">Back to analytics</a></div>
+</div>
+{{ privacy_banner(d.notice) }}
+<section class="glass-card" aria-labelledby="qa-title">
+  <h2 class="section-title" id="qa-title"><span><svg class="icon" aria-hidden="true"><use href="#i-quiz"></use></svg>How each question performed</span></h2>
+  {% if not d.questions %}
+    <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-quiz"></use></svg><div class="state-title">No questions yet</div><div>Add questions to this topic to see how students answer them.</div></div>
+  {% else %}
+    {% if d.suppressed %}{{ withheld('Results are not shown for this topic', 'Too few students have taken this quiz to report on it. ' ~ d.notice) }}{% endif %}
+    <div class="table-responsive"><table class="table data-table">
+      <caption class="sr-only">Share of correct answers for each question in {{ topic.title }}</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">Question</th><th scope="col">Difficulty band</th><th scope="col">Answered correctly</th></tr></thead>
+      <tbody>{% for q in d.questions %}
+        <tr><td data-label="#">{{ q.number }}</td><td data-label="Question" class="cell-text">{{ q.question }}</td>
+          {% if q.suppressed %}<td data-label="Difficulty band" colspan="2"><span class="muted">Not shown (too few students)</span></td>
+          {% else %}<td data-label="Difficulty band"><span class="status-chip chip-plain">{{ q.band }}</span></td>
+            <td data-label="Answered correctly">{% if q.percent_correct is not none %}<span class="num">{{ q.percent_correct }}%</span>{% else %}<span class="muted">Exact share withheld</span>{% endif %}</td>{% endif %}</tr>
+      {% endfor %}</tbody></table></div>
+    <p class="muted note">Exact percentages appear only when both the correct and incorrect answers are numerous enough; otherwise a difficulty band is shown.</p>
+  {% endif %}
+</section>
+{% endblock %}

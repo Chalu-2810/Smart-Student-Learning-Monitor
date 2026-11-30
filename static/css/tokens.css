@@ -1,0 +1,104 @@
+/* ==========================================================================
+   tokens.css - design tokens for the Neo-Futuristic dark theme (dark only).
+   Source module: concatenated into style.css by scripts/build_css.py.
+   Palette values are the approved Phase 0 palette; --blue and --blue-2 are the two
+   documented additions (the reference's solid active-navigation blue).
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces ---- */
+  --bg-main: #080d19;
+  --bg-secondary: #0d1525;
+  --surface: #111b2d;
+  --surface-elevated: #17243a;
+  --surface-glass: rgba(17, 27, 45, 0.72);
+  --border: rgba(162, 176, 199, 0.16);
+  --border-strong: rgba(162, 176, 199, 0.30);
+  --border-glow: rgba(39, 200, 245, 0.35);
+
+  /* ---- Accents ---- */
+  --cyan: #27c8f5;
+  --violet: #9875ff;
+  --emerald: #2dd4a7;
+  --amber: #f6b94a;
+  --red: #f36b83;
+  --blue: #2b6df0;       /* active navigation / primary buttons (reference; deepened for AA contrast with white text) */
+  --blue-2: #1a5ee0;     /* gradient end for --blue */
+
+  /* ---- Text ---- */
+  --text: #f1f5fc;
+  --text-secondary: #a2b0c7;
+  --text-on-accent: #04121c;   /* dark text for cyan / emerald / amber fills */
+
+  /* ---- Tinted fills (low-opacity accent backgrounds) ---- */
+  --cyan-soft: rgba(39, 200, 245, 0.14);
+  --violet-soft: rgba(152, 117, 255, 0.16);
+  --emerald-soft: rgba(45, 212, 167, 0.14);
+  --amber-soft: rgba(246, 185, 74, 0.15);
+  --red-soft: rgba(243, 107, 131, 0.15);
+  --blue-soft: rgba(43, 109, 240, 0.20);
+
+  /* ---- Chart series (use in this order; never rely on colour alone) ---- */
+  --chart-1: var(--cyan);
+  --chart-2: var(--violet);
+  --chart-3: var(--emerald);
+  --chart-4: var(--amber);
+  --chart-5: var(--red);
+  --chart-6: var(--blue);
+  --chart-grid: rgba(162, 176, 199, 0.12);
+  --chart-axis: var(--text-secondary);
+
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-kpi: 1.85rem;
+  --lh-tight: 1.2;
+  --lh-base: 1.55;
+
+  /* ---- Spacing (4px base) ---- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  /* ---- Radii and elevation ---- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+  --shadow-card: 0 10px 30px rgba(2, 6, 16, 0.45);
+  --shadow-pop: 0 18px 48px rgba(2, 6, 16, 0.6);
+  --glow-cyan: 0 0 0 1px rgba(39, 200, 245, 0.25), 0 8px 28px rgba(39, 200, 245, 0.12);
+
+  /* ---- Layout ---- */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 68px;
+  --content-max: 1440px;
+
+  /* ---- Motion ---- */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 400ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ---- Stacking ---- */
+  --z-sidebar: 1030;
+  --z-topbar: 1020;
+  --z-overlay: 1040;
+
+  /* ---- Focus ---- */
+  --focus-ring: 0 0 0 3px rgba(39, 200, 245, 0.55);
+}

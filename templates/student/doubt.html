@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "components/student_macros.html" import doubt_status %}
+{% block title %}Ask a Doubt{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Ask your doubt</h1>
+    <p class="page-lead">Your name is not shown to your teacher. Ask freely, but keep personal details out of the text.</p>
+  </div>
+</div>
+
+<div class="doubt-layout">
+  <section class="glass-card" aria-labelledby="form-title">
+    <h2 class="section-title" id="form-title"><span><svg class="icon" aria-hidden="true"><use href="#i-doubt"></use></svg>New doubt</span></h2>
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% set chosen = (request.form.get('topic_id', '') if request.method == 'POST' else (preselect_topic|string if preselect_topic else '')) %}
+      <div class="mb-3">
+        <label class="form-label" for="doubtTopic">Topic</label>
+        <select name="topic_id" id="doubtTopic" class="form-select" required>
+          <option value="" disabled {% if not chosen %}selected{% endif %}>Select a topic</option>
+          {% for t in topics %}
+          <option value="{{ t.id }}" {% if chosen == t.id|string %}selected{% endif %}>{{ t.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="doubtText">Your doubt</label>
+        <textarea name="question" id="doubtText" class="form-control" rows="6" maxlength="2000" aria-describedby="doubtHelp" placeholder="Describe the concept you are finding difficult..." required>{{ request.form.get('question', '') if request.method == 'POST' else '' }}</textarea>
+        <p class="form-text" id="doubtHelp">Be specific: what did you try, and where did you get stuck? Your doubt is sorted into a category and difficulty automatically.</p>
+      </div>
+      {% if pii %}<div class="alert alert-warning" role="alert"><strong>Please check your doubt.</strong> It seems to include a {{ pii|join(' and a ') }}. Remove it so you cannot be identified.
+        {% if not email_found %}<div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="allowNumbers" name="allow_numbers" value="1"><label class="form-check-label" for="allowNumbers">It is a number from my maths problem, not a phone number. Send it as written.</label></div>{% endif %}</div>{% endif %}
+      <button type="submit" class="btn btn-primary" data-busy="Sending…">Submit Doubt</button>
+    </form>
+    <div class="privacy-note mt-3">
+      <svg class="icon" aria-hidden="true" style="vertical-align: -0.25em; color: var(--emerald)"><use href="#i-shield"></use></svg>
+      Your teacher sees this doubt <strong>without your name, email or username</strong>. It is not fully anonymous: the way you write, or details you mention, could still point to you. Please do not include names, phone numbers, email addresses, or health or family details.
+    </div>
+  </section>
+
+  <section class="glass-card" aria-labelledby="mine-title">
+    <h2 class="section-title" id="mine-title"><span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Your recent doubts</span></h2>
+    <form method="get" action="{{ url_for('student.doubt') }}" class="filter-form filter-inline mb-3" aria-label="Filter your doubts">
+      <div class="filter-field"><label for="hs">Status</label><select id="hs" name="hist_status" class="form-select"><option value="">Any</option>{% for st in doubt_statuses %}<option value="{{ st }}" {{ 'selected' if hist.status == st }}>{{ st }}</option>{% endfor %}</select></div>
+      <div class="filter-field"><label for="ht">Topic</label><select id="ht" name="hist_topic" class="form-select"><option value="">All topics</option>{% for t in topics %}<option value="{{ t.id }}" {{ 'selected' if hist.topic == t.id }}>{{ t.title }}</option>{% endfor %}</select></div>
+      <div class="filter-actions"><button type="submit" class="btn btn-primary">Filter</button>{% if hist_active %}<a class="btn btn-outline-secondary" href="{{ url_for('student.doubt') }}">Reset</a>{% endif %}
+        {% if my_doubts %}<a class="btn btn-outline-secondary" href="{{ url_for('student.doubts_csv', hist_status=hist.status, hist_topic=hist.topic) }}" download>Download CSV</a>{% endif %}</div>
+    </form>
+    {% if my_doubts %}
+    <ul class="doubt-list">
+      {% for d in my_doubts %}
+      <li class="doubt-item">
+        <div class="doubt-item-head"><strong>{{ d.title }}</strong>{{ doubt_status(d.doubt.status) }}</div>
+        <p>{{ d.doubt.question }}</p>
+        <div class="doubt-meta"><span>{{ d.doubt.category }}</span><span>{{ d.doubt.difficulty }} difficulty</span>{% if d.doubt.created_at %}<span>{{ d.doubt.created_at.strftime('%d %b %Y') }}</span>{% endif %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    <ul class="status-legend" aria-label="What the statuses mean">
+      <li><strong>New</strong>: submitted, not yet looked at.</li>
+      <li><strong>Reviewed</strong>: your teacher has seen it.</li>
+      <li><strong>Resolved</strong>: marked as resolved.</li>
+    </ul>
+    {% elif hist_active %}
+    <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-doubt"></use></svg><div class="state-title">No doubts match these filters</div><div><a href="{{ url_for('student.doubt') }}">Reset filters</a></div></div>
+    {% else %}
+    <div class="empty-state">
+      <svg class="icon state-icon" aria-hidden="true"><use href="#i-doubt"></use></svg>
+      <div class="state-title">No doubts yet</div>
+      <div>Doubts you submit will be listed here so you can follow their status. Only you can see this list.</div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+/* Intelligence overview and Data Science Lab (Phase 6). Analytical workspace: quiet, dense, no decorative motion. */
+.lab-tabs { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-4); border-bottom: 1px solid var(--border); }
+.lab-tabs a { padding: var(--sp-2) var(--sp-4); border-bottom: 2px solid transparent; color: var(--text-secondary); text-decoration: none; font-weight: 600; margin-bottom: -1px; }
+.lab-tabs a:hover { color: var(--text); }
+.lab-tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--cyan); }
+
+.synthetic-banner { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0 0 var(--sp-4); padding: var(--sp-3) var(--sp-4);
+  border: 1px solid rgba(246, 185, 74, 0.45); border-radius: var(--r-md); background: var(--amber-soft); color: var(--text); font-size: var(--fs-sm); }
+.synthetic-banner .icon { color: var(--amber); flex: none; margin-top: 0.15rem; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: var(--sp-3); }
+.metric-card { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-md); background: rgba(8, 13, 25, 0.35); min-width: 0; }
+.metric-label { color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 600; }
+.metric-value { font-size: var(--fs-xl); font-weight: 700; line-height: 1.2; margin: var(--sp-1) 0; }
+.metric-hint { color: var(--text-secondary); font-size: var(--fs-xs); }
+
+.cm-table { width: 100%; border-collapse: separate; border-spacing: var(--sp-2); table-layout: fixed; }
+.cm-table th { font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); text-align: center; vertical-align: middle; }
+.cm-table tbody th { text-align: left; }
+.cm-table td { text-align: center; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); font-size: var(--fs-xl); font-weight: 700; background: rgba(39, 200, 245, 0.06); }
+.cm-note { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--text-secondary); }
+
+.cap-implemented { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(45, 212, 167, 0.35); }
+.cap-partial { background: var(--amber-soft); color: var(--amber); border-color: rgba(246, 185, 74, 0.35); }
+.cap-planned { background: var(--violet-soft); color: var(--violet); border-color: rgba(152, 117, 255, 0.4); }
+.cap-unavailable { background: rgba(162, 176, 199, 0.12); color: var(--text-secondary); border-color: var(--border); }
+
+.spec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sp-3) var(--sp-5); margin: 0; }
+.spec-list dt { color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 600; }
+.spec-list dd { margin: 0; overflow-wrap: anywhere; }
+.glossary { display: grid; gap: var(--sp-3); margin: 0; }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 0; color: var(--text-secondary); }
+.plain-text-list { margin: 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-2); }
+.chart-table { margin-top: var(--sp-3); }
+.chart-table summary { cursor: pointer; color: var(--cyan); font-size: var(--fs-sm); }
+.filter-bar.flat { padding: 0; border: 0; background: none; margin-bottom: var(--sp-3); }
+code { overflow-wrap: anywhere; }
+@media (max-width: 768px) { .lab-tabs { overflow-x: auto; } .cm-table td { font-size: var(--fs-lg); padding: var(--sp-2); } }

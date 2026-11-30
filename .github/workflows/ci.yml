@@ -1,0 +1,103 @@
+# Continuous integration: runs the whole pytest suite (including the PostgreSQL migration tests) on every pull
+# request into main and on every push to main. This workflow only TESTS. It never deploys, never uses repository
+# secrets and never connects to Neon or any other real database: PostgreSQL is a throw-away service container.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest (Python from .python-version, PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Throw-away database on the runner's localhost only. "trust" means no password exists at all, so there is
+          # no credential to leak or to mistake for a real one.
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      # tests/test_data_migration.py connects as a superuser to this server and creates/drops its own uniquely named
+      # databases (default is 127.0.0.1:54329, which is why it is set explicitly here).
+      TEST_POSTGRES_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      # A missing database must FAIL the run instead of silently skipping the PostgreSQL tests.
+      REQUIRE_POSTGRES_TESTS: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python (version from .python-version)
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            constraints.txt
+
+      - name: Install pinned dependencies
+        run: |
+          python --version
+          python -m pip install -r requirements-dev.txt -c constraints.txt
+          python -m pip check
+
+      - name: Run the full test suite
+        run: |
+          mkdir -p reports
+          python -m pytest -p no:cacheprovider --junitxml=reports/junit.xml 2>&1 | tee reports/pytest.log
+
+      - name: Fail if any test was skipped for an unexpected reason
+        run: |
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("reports/junit.xml").getroot()
+          cases = list(root.iter("testcase"))
+          skipped = [(c.get("classname"), c.get("name"), (c.find("skipped").get("message") or ""))
+                     for c in cases if c.find("skipped") is not None]
+          print(f"{len(cases)} tests, {len(skipped)} skipped")
+          # Only tests that need the developer's git-ignored local database.db may be skipped on a clean checkout.
+          unexpected = [s for s in skipped if "database.db" not in s[2]]
+          for s in unexpected:
+              print("UNEXPECTED SKIP:", s)
+          sys.exit(1 if unexpected or not cases else 0)
+          PY
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            reports/junit.xml
+            reports/pytest.log
+          if-no-files-found: warn
+          retention-days: 14

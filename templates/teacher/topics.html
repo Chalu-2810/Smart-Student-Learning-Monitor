@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "components/teacher_macros.html" import active_chip %}
+{% block title %}Manage Topics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Manage Topics</h1>
+    <p class="page-lead">Create topics, build their 10-question quizzes and control what students can see.</p>
+  </div>
+  <a href="{{ url_for('teacher.create_topic') }}" class="btn btn-primary">Create new topic</a>
+</div>
+
+<form method="get" action="{{ url_for('teacher.topics') }}" class="glass-card filter-bar mb-4" role="search" aria-label="Filter topics">
+  <div class="filter-field filter-grow"><label for="t-q" class="form-label">Search title</label>
+    <input id="t-q" type="search" name="q" class="form-control" value="{{ q }}" maxlength="100" placeholder="Search topics"></div>
+  <div class="filter-field"><label for="t-status" class="form-label">Status</label>
+    <select id="t-status" name="status" class="form-select">
+      <option value="">All</option>
+      <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+    </select></div>
+  <div class="filter-actions"><button type="submit" class="btn btn-primary">Apply</button>
+    {% if filtered %}<a href="{{ url_for('teacher.topics') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}</div>
+</form>
+
+<section class="glass-card" aria-labelledby="topics-title">
+  <h2 class="section-title" id="topics-title"><span><svg class="icon" aria-hidden="true"><use href="#i-topics"></use></svg>{{ topics|length }} topic{{ '' if topics|length == 1 else 's' }}{% if filtered %} of {{ total_topics }}{% endif %}</span></h2>
+  {% if topics %}
+  <div class="table-responsive"><table class="table data-table">
+    <caption class="sr-only">Topics, their status and quiz question count</caption>
+    <thead><tr><th scope="col">Topic</th><th scope="col">Status</th><th scope="col">Quiz questions</th><th scope="col">Created</th><th scope="col">Actions</th></tr></thead>
+    <tbody>{% for topic in topics %}
+      {% set qc = topic.question_count() %}
+      <tr>
+        <th scope="row" data-label="Topic"><span class="cell-title">{{ topic.title }}</span><span class="cell-sub">{{ topic.description[:100] }}{% if topic.description|length > 100 %}…{% endif %}</span></th>
+        <td data-label="Status">{{ active_chip(topic.is_active) }}</td>
+        <td data-label="Quiz questions"><span class="num">{{ qc }}/10</span>
+          {% if qc < 10 %}<span class="cell-sub">Quiz opens at 10 questions</span>{% else %}<span class="cell-sub">Quiz ready</span>{% endif %}</td>
+        <td data-label="Created" class="muted">{{ topic.created_at.strftime('%d %b %Y') }}</td>
+        <td data-label="Actions"><div class="row-actions">
+          <a href="{{ url_for('teacher.edit_topic', topic_id=topic.id) }}" class="btn btn-sm btn-outline-secondary" aria-label="Edit {{ topic.title }}">Edit</a>
+          <a href="{{ url_for('teacher.manage_quiz', topic_id=topic.id) }}" class="btn btn-sm btn-outline-primary" aria-label="Quiz questions for {{ topic.title }}">Questions</a>
+          <a href="{{ url_for('teacher.analytics_topic', topic_id=topic.id) }}" class="btn btn-sm btn-outline-secondary" aria-label="Question analysis for {{ topic.title }}">Analysis</a>
+          <form method="POST" action="{{ url_for('teacher.delete_topic', topic_id=topic.id) }}" data-confirm="Delete this topic? Topics that students have used cannot be deleted - deactivate them instead.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ topic.title }}">Delete</button>
+          </form></div></td>
+      </tr>{% endfor %}</tbody></table></div>
+  {% elif filtered %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-search"></use></svg><div class="state-title">No topics match</div><div>Try a different search or <a href="{{ url_for('teacher.topics') }}">clear the filters</a>.</div></div>
+  {% else %}
+  <div class="empty-state"><svg class="icon state-icon" aria-hidden="true"><use href="#i-topics"></use></svg><div class="state-title">No topics yet</div><div>Create your first topic to get started.</div></div>
+  {% endif %}
+</section>
+{% endblock %}
