@@ -2,7 +2,7 @@
 
 A Flask + SQLAlchemy learning platform with student and teacher workflows, a privacy-aware analytics layer, and an **experimental** ML risk screen trained on **synthetic** data.
 
-> **Status.** This project has **not been deployed**, pushed to a remote, or connected to any hosting or database account. Everything below describes local behaviour that the test suite checks, plus deployment *configuration* that has never been exercised on Render or Neon. It has not been reviewed against any data-protection law and must not be used with real student data without that review (see [docs/PRIVACY.md](docs/PRIVACY.md)).
+DEMO: https://smart-student-learning-monitor.onrender.com
 
 ## What it does
 - **Students**: topics, 10-question quizzes scored on the server, progress with filters and CSV export of their own records, doubts (name hidden from teachers), their own learning insights.
